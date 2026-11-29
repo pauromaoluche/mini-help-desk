@@ -1,5 +1,6 @@
 /* You can add global styles to this file, and also import other style files */
 
+@import '@fontsource-variable/inter';
 @import 'tailwindcss';
 
 
@@ -20,6 +21,7 @@
 
   --color-body: #2b2b2b;
   --color-muted: #737373;
+  --color-muted-dark: #4b4b4b;
 
   --color-border: #E5E5E5;
 
@@ -30,9 +32,25 @@
   --color-paused: #9a6700;
   --color-resolved: #4b5563;
 
-  --font-sans: var(--font-sans);
+  --font-sans: 'Inter Variable', sans-serif;
+
+  --text-xs: 0.7125rem;
+  --text-sm: 0.83125rem;
+  --text-base: 0.95rem;
+  --text-lg: 1.06875rem;
+  --text-xl: 1.1875rem;
+  --text-2xl: 1.425rem;
+  --text-3xl: 1.78125rem;
+  --text-4xl: 2.1375rem;
+  --text-5xl: 2.85rem;
+  --text-6xl: 3.5625rem;
+  --text-7xl: 4.275rem;
+  --text-8xl: 5.7rem;
+  --text-9xl: 7.6rem;
 }
 
 body {
   color: var(--color-body);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
 }
