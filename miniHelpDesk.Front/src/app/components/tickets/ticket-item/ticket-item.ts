@@ -1,9 +1,10 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { NgClass } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { TicketSummaryResponse } from '../../../models/response/ticket-summary-response';
 
 @Component({
-  imports: [NgClass],
+  imports: [NgClass, RouterLink],
   selector: 'tr[app-ticket-item]',
   templateUrl: './ticket-item.html',
 })

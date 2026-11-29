@@ -4,7 +4,6 @@ import { finalize } from 'rxjs';
 import { TicketFilter } from '../../models/response/ticket-filter';
 import { Resume } from '../../components/resume/resume';
 import { TicketService } from '../../services/ticket-service';
-import { Header } from '../../components/header/header';
 import { Container } from '../../components/container/container';
 import { TicketsTable } from '../../components/tickets/tickets-table/tickets-table';
 import { TicketSummaryResponse } from '../../models/response/ticket-summary-response';
@@ -13,7 +12,7 @@ import { Modal } from '../../components/modal/modal';
 
 @Component({
   selector: 'app-dashboard',
-  imports: [Header, Container, TicketsTable, Resume, Modal, DatePipe],
+  imports: [Container, TicketsTable, Resume, Modal, DatePipe],
   templateUrl: './dashboard.html',
 })
 export class Dashboard {
