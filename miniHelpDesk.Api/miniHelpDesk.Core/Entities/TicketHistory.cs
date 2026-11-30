@@ -15,6 +15,10 @@ namespace miniHelpDesk.Core.Entities
 
         public TicketStatusEnum? OldStatus { get; private set; }
         public TicketStatusEnum? NewStatus { get; private set; }
+        public TicketCategoryEnum? OldCategory { get; private set; }
+        public TicketCategoryEnum? NewCategory { get; private set; }
+        public TicketPriorityEnum? OldPriority { get; private set; }
+        public TicketPriorityEnum? NewPriority { get; private set; }
 
         public string? Comment { get; private set; }
 
@@ -27,6 +31,10 @@ namespace miniHelpDesk.Core.Entities
             int? newAssignedToId,
             TicketStatusEnum? oldStatus,
             TicketStatusEnum? newStatus,
+            TicketCategoryEnum? oldCategory,
+            TicketCategoryEnum? newCategory,
+            TicketPriorityEnum ? oldPriority,
+            TicketPriorityEnum? newPriority,
             string? comment)
         {
             TicketId = ticketId;
@@ -35,6 +43,10 @@ namespace miniHelpDesk.Core.Entities
             NewAssignedToId = newAssignedToId;
             OldStatus = oldStatus;
             NewStatus = newStatus;
+            OldCategory = oldCategory;
+            NewCategory = newCategory;
+            OldPriority = oldPriority;
+            NewPriority = newPriority;
             Comment = comment;
         }
     }

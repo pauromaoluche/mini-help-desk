@@ -12,6 +12,7 @@ namespace miniHelpDesk.Application.DTOs.Response
         public TicketStatusEnum Status { get; set; }
         public int CreatedById { get; set; }
         public int? AssignedToId { get; set; }
+        public int SectorId { get; set; }
         public string? AssignedToName { get; set; }
         public DateTime CreatedAt { get; set; }
         public DateTime? UpdatedAt { get; set; }

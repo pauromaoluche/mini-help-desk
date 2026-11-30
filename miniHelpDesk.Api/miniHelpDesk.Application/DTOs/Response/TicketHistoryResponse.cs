@@ -17,6 +17,10 @@ namespace miniHelpDesk.Application.DTOs.Response
 
         public TicketStatusEnum? OldStatus { get; set; }
         public TicketStatusEnum? NewStatus { get; set; }
+        public TicketCategoryEnum? OldCategory { get; set; }
+        public TicketCategoryEnum? NewCategory { get; set; }
+        public TicketPriorityEnum? OldPriority { get; set; }
+        public TicketPriorityEnum? NewPriority { get; set; }
 
         public string? Comment { get; set; }
 

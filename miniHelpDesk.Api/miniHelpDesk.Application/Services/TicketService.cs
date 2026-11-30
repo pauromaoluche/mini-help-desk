@@ -114,13 +114,16 @@ namespace miniHelpDesk.Application.Services
                 throw new ApiException(404, "ticket_not_found", "Ticket not found.");
 
             var oldStatus = ticket.Status;
+            var oldCategory = ticket.Category;
+            var oldPriority = ticket.Priority;
+            var oldAssignedToId = ticket.AssignedToId;
 
             var updated = ticket.UpdateProgress(data.Status, data.Category, data.Priority, ticket.SectorId, ticket.AssignedToId);
 
             if (!updated)
                 throw new ApiException(400, "ticket_not_updated", "No changes were made to the ticket.");
 
-            await CreateHistory(ticket, ticket.AssignedToId, oldStatus, data.Comment);
+            await CreateHistory(ticket, oldAssignedToId, oldStatus, oldCategory, oldPriority, data.Comment);
             await _ticketRepository.UpdateAsync(ticket);
 
             return _mapper.Map<TicketDetailResponse>(ticket);
@@ -132,6 +135,9 @@ namespace miniHelpDesk.Application.Services
 
             if (ticket == null)
                 throw new ApiException(404, "ticket_not_found", "Ticket not found.");
+
+            var oldCategory = ticket.Category;
+            var oldPriority = ticket.Priority;
 
             var userRole = GetLoggedUserRole();
             var currentUserId = GetCurrentUserId();
@@ -190,7 +196,7 @@ namespace miniHelpDesk.Application.Services
             if (!updated)
                 throw new ApiException(400, "ticket_not_updated", "No changes were made to the ticket");
 
-            await CreateHistory(ticket, oldAssignedToId, oldStatus, data.Comment);
+            await CreateHistory(ticket, oldAssignedToId, oldStatus, oldCategory, oldPriority, data.Comment);
 
             await _ticketRepository.SaveChangesAsync();
 
@@ -211,13 +217,15 @@ namespace miniHelpDesk.Application.Services
 
             var oldAssignedToId = ticket.AssignedToId;
             var oldStatus = ticket.Status;
+            var oldCategory = ticket.Category;
+            var oldPriority = ticket.Priority;
 
             var assigned = ticket.AssignTo(userId);
 
             if (!assigned)
                 throw new ApiException(400, "ticket_already_assigned", "Ticket is already assigned.");
 
-            await CreateHistory(ticket, oldAssignedToId, oldStatus);
+            await CreateHistory(ticket, oldAssignedToId, oldStatus, oldCategory, oldPriority);
             await _ticketRepository.SaveChangesAsync();
 
             return _mapper.Map<TicketSummaryResponse>(ticket);
@@ -232,6 +240,8 @@ namespace miniHelpDesk.Application.Services
             Ticket ticket,
             int? oldAssignedToId,
             TicketStatusEnum? oldStatus,
+            TicketCategoryEnum? oldCategory,
+            TicketPriorityEnum? oldPriority,
             string? comment = null)
         {
             var history = new TicketHistory(
@@ -241,6 +251,10 @@ namespace miniHelpDesk.Application.Services
                 ticket.AssignedToId,
                 oldStatus,
                 ticket.Status,
+                oldCategory,
+                ticket.Category,
+                oldPriority,
+                ticket.Priority,
                 comment);
 
             await _ticketRepository.AddHistoryAsync(history);
