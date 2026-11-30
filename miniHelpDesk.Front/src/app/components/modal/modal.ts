@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, signal } from '@angular/core';
 
 @Component({
   imports: [],
@@ -8,17 +8,17 @@ import { Component, Input } from '@angular/core';
 export class Modal {
   @Input() title = '';
 
-  isOpen = false;
+  isOpen = signal(false);
 
   open(): void {
-    this.isOpen = true;
+    this.isOpen.set(true);
   }
 
   close(): void {
-    this.isOpen = false;
+    this.isOpen.set(false);
   }
 
   toggle(): void {
-    this.isOpen = !this.isOpen;
+    this.isOpen.update((value) => !value);
   }
 }

@@ -2,6 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { tap } from 'rxjs';
 import { TicketFilter } from '../models/response/ticket-filter';
+import { TicketDetailResponse } from '../models/response/ticket-detail-response';
 
 import { API_BASE_URL } from '../config/api.config';
 import { TicketSummaryResponse } from '../models/response/ticket-summary-response';
@@ -27,6 +28,10 @@ export class TicketService {
     }
 
     return this.http.get<TicketSummaryResponse[]>(this.apiUrl, { params });
+  }
+
+  getTicket(ticketId: string) {
+    return this.http.get<TicketDetailResponse>(`${this.apiUrl}/${ticketId}`);
   }
 
   getMyTicketResume() {
