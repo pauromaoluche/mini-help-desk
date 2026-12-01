@@ -21,6 +21,8 @@ namespace miniHelpDesk.Application.Interfaces
 
         Task<TicketSummaryResponse> AssignAsync(int id);
 
+        Task<TicketFiltersResponse> GetFiltersAsync();
+
         Task SaveChangesAsync();
     }
 }

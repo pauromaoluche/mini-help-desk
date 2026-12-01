@@ -79,5 +79,12 @@ namespace miniHelpDesk.Api.Controllers
             var response = await _ticketService.AssignAsync(id);
             return Ok(response);
         }
+
+        [HttpGet("filters")]
+        public async Task<IActionResult> Filters()
+        {
+            var response = await _ticketService.GetFiltersAsync();
+            return Ok(response);
+        }
     }
 }

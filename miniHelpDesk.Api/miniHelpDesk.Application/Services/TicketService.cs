@@ -8,6 +8,8 @@ using miniHelpDesk.Core.Entities;
 using miniHelpDesk.Core.Entities.Enums;
 using miniHelpDesk.Core.Filters;
 using miniHelpDesk.Core.Interface;
+using System.ComponentModel.DataAnnotations;
+using System.Reflection;
 using System.Security.Claims;
 
 namespace miniHelpDesk.Application.Services
@@ -252,6 +254,37 @@ namespace miniHelpDesk.Application.Services
             await _ticketRepository.SaveChangesAsync();
 
             return _mapper.Map<TicketSummaryResponse>(ticket);
+        }
+
+        public Task<TicketFiltersResponse> GetFiltersAsync()
+        {
+            var response = new TicketFiltersResponse
+            {
+                Statuses = BuildEnumOptions<TicketStatusEnum>(),
+                Categories = BuildEnumOptions<TicketCategoryEnum>(),
+                Priorities = BuildEnumOptions<TicketPriorityEnum>()
+            };
+
+            return Task.FromResult(response);
+        }
+
+        private static List<EnumFilterOptionResponse> BuildEnumOptions<TEnum>() where TEnum : struct, Enum
+        {
+            return Enum.GetValues<TEnum>()
+                .Select(value => new EnumFilterOptionResponse
+                {
+                    Value = Convert.ToInt32(value),
+                    DisplayName = GetDisplayName(value)
+                })
+                .ToList();
+        }
+
+        private static string GetDisplayName<TEnum>(TEnum value) where TEnum : struct, Enum
+        {
+            var member = typeof(TEnum).GetMember(value.ToString()).FirstOrDefault();
+            var displayAttribute = member?.GetCustomAttribute<DisplayAttribute>();
+
+            return displayAttribute?.GetName() ?? value.ToString();
         }
 
         public Task SaveChangesAsync()
