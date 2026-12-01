@@ -274,7 +274,7 @@ namespace miniHelpDesk.Application.Services
                 .Select(value => new EnumFilterOptionResponse
                 {
                     Value = Convert.ToInt32(value),
-                    DisplayName = GetDisplayName(value)
+                    Name = GetDisplayName(value)
                 })
                 .ToList();
         }
