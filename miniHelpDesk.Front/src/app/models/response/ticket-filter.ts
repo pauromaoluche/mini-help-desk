@@ -1,8 +1,6 @@
-import { TicketPriority, TicketStatus, TicketCategory } from '../response/ticket-summary-response';
-
 export interface TicketFilter {
-  status?: TicketStatus | null;
-  priority?: TicketPriority | null;
-  category?: TicketCategory | null;
+  status?: number | null;
+  priority?: number | null;
+  category?: number | null;
   assigned?: string | null;
 }

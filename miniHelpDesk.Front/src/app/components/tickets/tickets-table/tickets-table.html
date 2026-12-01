@@ -3,7 +3,7 @@
     <span class="font-semibold">Todos os tickets</span>
   </div>
 
-  <app-tickets-filter [loading]="loading" (search)="search.emit($event)" />
+  <app-tickets-filter [loading]="loading" [filterOptions]="filters" (search)="search.emit($event)" />
 
   <div class="overflow-x-auto">
     <table class="w-full text-left">
@@ -11,6 +11,7 @@
         <tr>
           <th class="px-4 py-2 font-semibold">Ticket</th>
           <th class="px-3 py-2 font-semibold">Prioridade</th>
+          <th class="px-3 py-2 font-semibold">Categoria</th>
           <th class="px-3 py-2 font-semibold">Status</th>
           <th class="px-3 py-2 font-semibold">Responsável</th>
           <th class="px-4 py-2 text-right font-semibold">Ação</th>
@@ -18,7 +19,7 @@
       </thead>
       <tbody class="divide-y divide-border text-sm">
         @for (ticket of tickets; track ticket.id) {
-          <tr app-ticket-item [ticket]="ticket" (preview)="preview.emit($event)"></tr>
+          <tr app-ticket-item [ticket]="ticket" [filterOptions]="filters" (preview)="preview.emit($event)"></tr>
         }
       </tbody>
     </table>

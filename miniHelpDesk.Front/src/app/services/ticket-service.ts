@@ -7,6 +7,7 @@ import { TicketDetailResponse } from '../models/response/ticket-detail-response'
 import { API_BASE_URL } from '../config/api.config';
 import { TicketSummaryResponse } from '../models/response/ticket-summary-response';
 import { MyTicketsResumeResponse } from '../models/response/my-tickets-resume-response';
+import { TicketFiltersResponse } from '../models/response/ticket-filters-response';
 
 @Injectable({
   providedIn: 'root',
@@ -31,6 +32,10 @@ export class TicketService {
       params = params.set('Assigned', filters.assigned);
     }
 
+    if (filters.category != null) {
+      params = params.set('Category', filters.category);
+    }
+
     return this.http.get<TicketSummaryResponse[]>(this.apiUrl, { params });
   }
 
@@ -40,5 +45,9 @@ export class TicketService {
 
   getMyTicketResume() {
     return this.http.get<MyTicketsResumeResponse>(`${this.apiUrl}/me/resume`).pipe(tap((resume) => {}));
+  }
+
+  getTicketsFilters(){
+    return this.http.get<TicketFiltersResponse>(`${this.apiUrl}/filters`);
   }
 }

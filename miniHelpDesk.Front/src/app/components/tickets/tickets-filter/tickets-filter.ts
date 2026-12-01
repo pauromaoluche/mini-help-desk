@@ -1,6 +1,7 @@
 import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TicketFilter } from '../../../models/response/ticket-filter';
+import { TicketFiltersResponse } from '../../../models/response/ticket-filters-response';
 
 @Component({
   selector: 'app-tickets-filter',
@@ -8,6 +9,7 @@ import { TicketFilter } from '../../../models/response/ticket-filter';
   templateUrl: './tickets-filter.html',
 })
 export class TicketsFilter {
+  @Input() filterOptions: TicketFiltersResponse | null = null;
   @Input() loading = false;
   @Output() search = new EventEmitter<TicketFilter>();
 

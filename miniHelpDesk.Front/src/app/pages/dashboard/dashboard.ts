@@ -2,6 +2,8 @@ import { DatePipe } from '@angular/common';
 import { Component, signal } from '@angular/core';
 import { finalize } from 'rxjs';
 import { TicketFilter } from '../../models/response/ticket-filter';
+import { TicketFiltersResponse } from '../../models/response/ticket-filters-response';
+import { EnumFilterOptionResponse } from '../../models/response/enum-filter-option-response';
 import { Resume } from '../../components/resume/resume';
 import { TicketService } from '../../services/ticket-service';
 import { Container } from '../../components/container/container';
@@ -16,26 +18,27 @@ import { Modal } from '../../components/modal/modal';
   templateUrl: './dashboard.html',
 })
 export class Dashboard {
+  readonly filters = signal<TicketFiltersResponse | null>(null);
   readonly tickets = signal<TicketSummaryResponse[]>([]);
 
   readonly resume = signal<MyTicketsResumeResponse | null>(null);
 
   readonly loadingTickets = signal(false);
   readonly selectedTicket = signal<TicketSummaryResponse | null>(null);
-  protected readonly priorities = ['Baixa', 'Média', 'Alta', 'Crítica'];
-  protected readonly statuses = [
-    'Backlog',
-    'Backlog do usuário',
-    'Pausado',
-    'Em andamento',
-    'Resolvido',
-    'Fechado',
-  ];
-  protected readonly categories = ['Hardware', 'Software', 'Rede', 'Acesso'];
 
   constructor(private ticketService: TicketService) {}
 
   ngOnInit(): void {
+    this.ticketService.getTicketsFilters().subscribe({
+      next: (filters) => {
+        console.log('Filtros de chamados recebidos:', filters);
+        this.filters.set(filters);
+      },
+      error: (error) => {
+        console.error('Erro ao buscar filtros de chamados:', error);
+      },
+    });
+
     this.searchTickets();
 
     this.ticketService.getMyTicketResume().subscribe({
@@ -58,9 +61,16 @@ export class Dashboard {
       .getTickets(filters)
       .pipe(finalize(() => this.loadingTickets.set(false)))
       .subscribe({
-        next: (tickets) => this.tickets.set(tickets),
+        next: (tickets) => {
+          console.log('Chamados recebidos:', tickets);
+          this.tickets.set(tickets);
+        },
         error: (error) => console.error('Erro ao buscar chamados:', error),
       });
+  }
+
+  filterName(options: EnumFilterOptionResponse[] | null | undefined, value: number): string | number {
+    return options?.find((option) => option.value === value)?.name ?? value;
   }
 
   previewTicket(ticket: TicketSummaryResponse, modal: Modal): void {
