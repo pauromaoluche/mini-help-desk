@@ -24,6 +24,10 @@
 
       <dl class="grid gap-x-8 gap-y-5 py-5 sm:grid-cols-2">
         <div>
+          <dt class="text-xs font-medium tracking-wide text-muted">Status</dt>
+          <dd class="mt-1 text-sm font-medium">{{ statuses[ticket.status] ?? ticket.status }}</dd>
+        </div>
+        <div>
           <dt class="text-xs font-medium tracking-wide text-muted">Prioridade</dt>
           <dd class="mt-1 text-sm font-medium">{{ priorities[ticket.priority] ?? ticket.priority }}</dd>
         </div>
@@ -33,13 +37,17 @@
         </div>
         <div>
           <dt class="text-xs font-medium tracking-wide text-muted">Setor</dt>
-          <dd class="mt-1 text-sm font-medium">#{{ ticket.sectorId }}</dd>
+          <dd class="mt-1 text-sm font-medium">{{ ticket.sectorName }}</dd>
         </div>
         <div>
-          <dt class="text-xs font-medium tracking-wide text-muted">Responsável</dt>
+          <dt class="text-xs font-medium tracking-wide text-muted">Criador</dt>
           <dd class="mt-1 text-sm font-medium">
-            {{ ticket.assignedToId ? '#' + ticket.assignedToId : 'Não atribuído' }}
+            {{ ticket.createdByName ?? 'Desconhecido' }}
           </dd>
+        </div>
+        <div>
+          <dt class="text-xs font-medium tracking-wide text-muted">Progresso</dt>
+          <dd class="mt-1 text-sm font-medium">{{ ticket.progress ?? 0 }}%</dd>
         </div>
         <div>
           <dt class="text-xs font-medium tracking-wide text-muted">Aberta em</dt>

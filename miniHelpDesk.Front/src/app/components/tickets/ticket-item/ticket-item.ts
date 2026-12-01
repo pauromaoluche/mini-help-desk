@@ -14,4 +14,5 @@ export class TicketItem {
 
   protected readonly priorities = ['Low', 'Medium', 'High', 'Critical'];
   protected readonly statuses = ['Backlog', 'UserBacklog', 'Paused', 'InProgress', 'Resolved', 'Closed'];
+  protected readonly categories = ['Bug', 'Feature', 'Improvement', 'Maintenance'];
 }

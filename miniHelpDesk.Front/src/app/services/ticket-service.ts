@@ -27,6 +27,10 @@ export class TicketService {
       params = params.set('Priority', filters.priority);
     }
 
+    if (filters.assigned != null) {
+      params = params.set('Assigned', filters.assigned);
+    }
+
     return this.http.get<TicketSummaryResponse[]>(this.apiUrl, { params });
   }
 
@@ -35,6 +39,6 @@ export class TicketService {
   }
 
   getMyTicketResume() {
-    return this.http.get<MyTicketsResumeResponse>(`${this.apiUrl}/me/resume`).pipe(tap((resume) => console.log('Fetched tickets:', resume)));
+    return this.http.get<MyTicketsResumeResponse>(`${this.apiUrl}/me/resume`).pipe(tap((resume) => {}));
   }
 }

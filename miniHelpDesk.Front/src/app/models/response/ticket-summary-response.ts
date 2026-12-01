@@ -10,7 +10,12 @@ export interface TicketSummaryResponse {
   status: TicketStatus;
   priority: TicketPriority;
   sectorId: number;
+  sectorName?: string | null;
   assignedToId?: number | null;
+  assignedToName?: string | null;
+  progress?: number | null;
+  createdById?: number | null;
+  createdByName?: string | null;
   createdAt: string;
   updatedAt?: string | null;
 }

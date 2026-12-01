@@ -39,6 +39,10 @@ describe('Dashboard', () => {
     expect(component).toBeTruthy();
   });
 
+  it('requests unassigned tickets on initial load', () => {
+    expect(getTickets).toHaveBeenNthCalledWith(1, { assigned: 'empty' });
+  });
+
   it('renders tickets when the API response arrives', async () => {
     ticketsSubject.next([
       {
@@ -77,6 +81,11 @@ describe('Dashboard', () => {
     form.dispatchEvent(new Event('submit'));
 
     expect(getTickets).toHaveBeenCalledTimes(2);
-    expect(getTickets).toHaveBeenLastCalledWith({ status: 3, priority: 2 });
+    expect(getTickets).toHaveBeenLastCalledWith({
+      status: 3,
+      priority: 2,
+      category: null,
+      assigned: 'empty',
+    });
   });
 });

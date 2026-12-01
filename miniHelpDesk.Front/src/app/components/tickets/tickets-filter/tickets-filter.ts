@@ -14,6 +14,8 @@ export class TicketsFilter {
   filters: TicketFilter = {
     status: null,
     priority: null,
+    category: null,
+    assigned: 'empty',
   };
 
   searchTickets(): void {

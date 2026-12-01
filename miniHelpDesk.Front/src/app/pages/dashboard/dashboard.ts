@@ -49,7 +49,7 @@ export class Dashboard {
     });
   }
 
-  searchTickets(filters: TicketFilter = {}): void {
+  searchTickets(filters: TicketFilter = { assigned: 'empty' }): void {
     if (this.loadingTickets()) return;
 
     this.loadingTickets.set(true);
