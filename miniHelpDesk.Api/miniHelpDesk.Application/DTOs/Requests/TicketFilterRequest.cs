@@ -10,6 +10,6 @@ namespace miniHelpDesk.Application.DTOs.Requests
 
         public TicketPriorityEnum? Priority { get; set; }
 
-        public int? AssignedToId { get; set; }
+        public string? Assigned { get; set; }
     }
 }

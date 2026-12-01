@@ -15,6 +15,7 @@ namespace miniHelpDesk.Core.Entities
         public User? AssignedTo { get; private set; }
         public int SectorId { get; private set; }
         public Sector Sector { get; private set; } = null!;
+        public int Progress { get; private set; } = 0;
         public List<TicketHistory> History { get; private set; } = [];
 
         private Ticket() { }
@@ -82,25 +83,37 @@ namespace miniHelpDesk.Core.Entities
             return true;
         }
 
+        public bool UpdateProgress(int progress)
+        {
+            if (progress < 0 || progress > 100 || Progress == progress)
+                return false;
+            Progress = progress;
+            return true;
+        }
+
         public bool UpdateProgress(
             TicketStatusEnum? status = null,
             TicketCategoryEnum? category = null,
             TicketPriorityEnum? priority = null,
             int? sectorId = null,
-            int? assignedToId = null)
+            int? assignedToId = null,
+            int? progress = null
+            )
         {
             var finalStatus = status ?? Status;
             var finalCategory = category ?? Category;
             var finalPriority = priority ?? Priority;
             var finalSectorId = sectorId ?? SectorId;
+            var finalProgress = progress ?? Progress;
 
             var statusUpdated = UpdateStatus(finalStatus);
             var categoryUpdated = UpdateCategory(finalCategory);
             var priorityUpdated = UpdatePriority(finalPriority);
             var sectorUpdated = UpdateSector(finalSectorId);
+            var progressUpdated = UpdateProgress(finalProgress);
             var assignedToUpdated = AssignTo(assignedToId);
 
-            return statusUpdated || categoryUpdated || priorityUpdated || sectorUpdated || assignedToUpdated;
+            return statusUpdated || categoryUpdated || priorityUpdated || sectorUpdated || progressUpdated || assignedToUpdated;
         }
     }
 }

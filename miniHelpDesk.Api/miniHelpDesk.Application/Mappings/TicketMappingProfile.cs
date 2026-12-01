@@ -10,7 +10,9 @@ namespace miniHelpDesk.Application.Mappings
         public TicketMappingProfile()
         {
             CreateMap<CreateTicketRequest, Ticket>();
-            CreateMap<Ticket, TicketSummaryResponse>();
+            CreateMap<Ticket, TicketSummaryResponse>()
+                    .ForMember(dest => dest.AssignedToName,
+                        opt => opt.MapFrom(src => src.AssignedTo != null ? src.AssignedTo.Name : null));
             CreateMap<Ticket, TicketDetailResponse>()
                 .ForMember(dest => dest.AssignedToName, opt => opt.MapFrom(src => src.AssignedTo != null ? src.AssignedTo.Name : null));
 

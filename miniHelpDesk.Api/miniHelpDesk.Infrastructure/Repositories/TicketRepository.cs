@@ -17,7 +17,11 @@ namespace miniHelpDesk.Infrastructure.Repositories
 
         public async Task<List<Ticket>> GetAllAsync(TicketFilter filters)
         {
-            var query = _ticketDbContext.Tickets.AsQueryable();
+            var query = _ticketDbContext.Tickets
+                .Include(t => t.AssignedTo)
+                .Include(t => t.Sector)
+                .Include(t => t.CreatedBy)
+                .AsQueryable();
 
             if (filters.Status.HasValue)
             {
@@ -34,7 +38,11 @@ namespace miniHelpDesk.Infrastructure.Repositories
                 query = query.Where(t => t.Priority == filters.Priority.Value);
             }
 
-            if (filters.AssignedToId.HasValue)
+            if (filters.OnlyUnassigned)
+            {
+                query = query.Where(t => t.AssignedToId == null);
+            }
+            else if (filters.AssignedToId.HasValue)
             {
                 query = query.Where(t => t.AssignedToId == filters.AssignedToId.Value);
             }
@@ -54,6 +62,7 @@ namespace miniHelpDesk.Infrastructure.Repositories
         public async Task<List<Ticket>> GetByUserIdAsync(int userId)
         {
             return await _ticketDbContext.Tickets
+                .Include(t => t.AssignedTo)
                 .Where(t => t.AssignedToId == userId)
                 .ToListAsync();
         }

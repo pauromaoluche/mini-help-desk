@@ -11,5 +11,7 @@ namespace miniHelpDesk.Core.Filters
         public TicketPriorityEnum? Priority { get; set; }
 
         public int? AssignedToId { get; set; }
+
+        public bool OnlyUnassigned { get; set; }
     }
 }

@@ -83,7 +83,7 @@ namespace miniHelpDesk.Infrastructure.Migrations
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2")
-                        .HasColumnOrder(9);
+                        .HasColumnOrder(10);
 
                     b.Property<int>("CreatedById")
                         .HasColumnType("int")
@@ -98,22 +98,26 @@ namespace miniHelpDesk.Infrastructure.Migrations
                         .HasColumnType("int")
                         .HasColumnOrder(5);
 
-                    b.Property<int>("SectorId")
+                    b.Property<int>("Progress")
                         .HasColumnType("int")
                         .HasColumnOrder(6);
 
-                    b.Property<int>("Status")
+                    b.Property<int>("SectorId")
                         .HasColumnType("int")
                         .HasColumnOrder(7);
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int")
+                        .HasColumnOrder(8);
 
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)")
-                        .HasColumnOrder(8);
+                        .HasColumnOrder(9);
 
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("datetime2")
-                        .HasColumnOrder(10);
+                        .HasColumnOrder(11);
 
                     b.HasKey("Id");
 

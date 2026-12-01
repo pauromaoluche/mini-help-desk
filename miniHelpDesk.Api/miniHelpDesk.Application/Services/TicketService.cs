@@ -37,16 +37,39 @@ namespace miniHelpDesk.Application.Services
 
         public async Task<List<TicketSummaryResponse>> GetAllAsync(TicketFilterRequest filters)
         {
+            var (assignedToId, onlyUnassigned) = ParseAssignedFilter(filters.Assigned);
+
             var ticketFilter = new TicketFilter
             {
                 Status = filters.Status,
                 Category = filters.Category,
                 Priority = filters.Priority,
-                AssignedToId = filters.AssignedToId
+                AssignedToId = assignedToId,
+                OnlyUnassigned = onlyUnassigned
             };
 
             var tickets = await _ticketRepository.GetAllAsync(ticketFilter);
             return _mapper.Map<List<TicketSummaryResponse>>(tickets);
+        }
+
+        private static (int? AssignedToId, bool OnlyUnassigned) ParseAssignedFilter(string? assigned)
+        {
+            if (string.IsNullOrWhiteSpace(assigned) || assigned.Equals("all", StringComparison.OrdinalIgnoreCase))
+            {
+                return (null, false);
+            }
+
+            if (assigned.Equals("empty", StringComparison.OrdinalIgnoreCase))
+            {
+                return (null, true);
+            }
+
+            if (int.TryParse(assigned, out var assignedToId) && assignedToId > 0)
+            {
+                return (assignedToId, false);
+            }
+
+            throw new ApiException(400, "invalid_assigned_filter", "Assigned filter must be 'all', 'empty' or a valid user id.");
         }
 
         public async Task<List<TicketSummaryResponse>> GetMyTicketsAsync()
