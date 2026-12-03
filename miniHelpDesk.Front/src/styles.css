@@ -19,11 +19,13 @@
   --color-footer-foreground: #ffffff;
   --color-footer-foreground-hover: color-mix(in srgb, var(--color-footer-foreground) 80%, transparent);
 
+  --color-bg: #f6f8fa;
+
   --color-body: #2b2b2b;
   --color-muted: #737373;
   --color-muted-dark: #4b4b4b;
 
-  --color-border: #E5E5E5;
+  --color-border: #cecece;
 
   --color-surface: #ffffff;
 
@@ -31,6 +33,7 @@
   --color-in-progress: #0969da;
   --color-paused: #9a6700;
   --color-resolved: #4b5563;
+
 
   --font-sans: 'Inter Variable', sans-serif;
 

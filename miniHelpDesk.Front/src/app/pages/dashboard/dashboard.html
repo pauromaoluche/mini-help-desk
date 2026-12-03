@@ -1,10 +1,10 @@
 <app-container>
   <div class="space-y-5">
     <div class="grid grid-cols-4 gap-4">
-      <app-resume label="Backlog" [value]="resume()?.backlog ?? 0" color="text-backlog" />
-      <app-resume label="Em andamento" [value]="resume()?.inProgress ?? 0" color="text-in-progress" />
-      <app-resume label="Pausados" [value]="resume()?.paused ?? 0" color="text-paused" />
-      <app-resume label="Resolvidos" [value]="resume()?.resolved ?? 0" color="text-resolved" />
+      <app-resume label="Backlog" [value]="resume()?.backlog.qtd ?? 0" color="text-backlog" />
+      <app-resume label="Em andamento" [value]="resume()?.inProgress.qtd ?? 0" color="text-in-progress" />
+      <app-resume label="Pausados" [value]="resume()?.paused.qtd ?? 0" color="text-paused" />
+      <app-resume label="Resolvidos" [value]="resume()?.resolved.qtd ?? 0" color="text-resolved" />
     </div>
     <app-tickets-table [tickets]="tickets()" [loading]="loadingTickets()" [filters]="filters()" (search)="searchTickets($event)" (preview)="previewTicket($event, previewModal)" />
   </div>

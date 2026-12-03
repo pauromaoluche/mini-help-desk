@@ -4,6 +4,7 @@ import { Dashboard } from './pages/dashboard/dashboard';
 import { authGuard } from './guards/auth-guard';
 import { TicketEdit } from './pages/ticket/ticket-edit/ticket-edit';
 import { DefaultLayout } from './layouts/default-layout/default-layout';
+import { MyTickets } from './pages/ticket/my-tickets/my-tickets';
 
 export const routes: Routes = [
   {
@@ -19,6 +20,10 @@ export const routes: Routes = [
       {
         path: 'ticket/:id',
         component: TicketEdit,
+      },
+      {
+        path: 'my-tickets',
+        component: MyTickets,
       },
     ],
   },

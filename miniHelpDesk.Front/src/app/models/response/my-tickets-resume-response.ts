@@ -1,8 +1,10 @@
+import { MyTicketResumeItemResponse } from './my-ticket-resume-item-response';
+
 export interface MyTicketsResumeResponse {
   total: number;
-  backlog: number;
-  paused: number;
-  inProgress: number;
-  resolved: number;
-  closed: number;
+  backlog: MyTicketResumeItemResponse;
+  paused: MyTicketResumeItemResponse;
+  inProgress: MyTicketResumeItemResponse;
+  resolved: MyTicketResumeItemResponse;
+  closed: MyTicketResumeItemResponse;
 }

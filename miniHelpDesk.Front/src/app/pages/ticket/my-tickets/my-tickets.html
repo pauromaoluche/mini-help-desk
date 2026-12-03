@@ -1,0 +1,83 @@
+<app-container>
+  <div class="flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <h1 class="text-2xl font-semibold">Meus tickets</h1>
+      <p class="text-muted">Acompanhe os chamados atribuídos a você e os que você abriu.</p>
+    </div>
+
+    <div class="inline-flex overflow-hidden rounded-md border border-border bg-white" role="group" aria-label="Visão">
+      <button data-view="assigned" class="view px-3 py-1.5 font-medium">Atribuídos a mim</button>
+      <button data-view="created" class="view border-l border-border px-3 py-1.5 font-medium">Criados por mim</button>
+    </div>
+  </div>
+
+  <section class="rounded-md border border-border bg-surface mt-4">
+    <div class="flex overflow-x-auto border-b border-border px-2">
+      <button (click)="setStatus('all')" [ngClass]="statusSelected() == 'all' ? 'border-b-2 border-primary text-muted-dark' : 'text-muted'" class="flex shrink-0 items-center gap-2 px-3 py-2.5 font-medium">
+        Todos <span class="rounded-full bg-gh-border/60 px-2 text-xs">{{ resume()?.total ?? 0 }}</span>
+      </button>
+      <button (click)="setStatus(resume()?.backlog.value ?? 'all')" [ngClass]="statusSelected() == (resume()?.backlog.value ?? 'all') ? 'border-b-2 border-primary text-muted-dark' : 'text-muted'" class="flex shrink-0 items-center gap-2 px-3 py-2.5 font-medium text-muted hover">
+        Backlog <span class="rounded-full bg-gh-border/60 px-2 text-xs">{{ resume()?.backlog.qtd ?? 0 }}</span>
+      </button>
+      <button (click)="setStatus(resume()?.inProgress.value ?? 'all')" [ngClass]="statusSelected() == (resume()?.inProgress.value ?? 'all') ? 'border-b-2 border-primary text-muted-dark' : 'text-muted'" class="flex shrink-0 items-center gap-2 px-3 py-2.5 font-medium text-muted hover">
+        Em progresso <span class="rounded-full bg-gh-border/60 px-2 text-xs">{{ resume()?.inProgress.qtd ?? 0 }}</span>
+      </button>
+      <button (click)="setStatus(resume()?.paused.value ?? 'all')" [ngClass]="statusSelected() == (resume()?.paused.value ?? 'all') ? 'border-b-2 border-primary text-muted-dark' : 'text-muted'" class="flex shrink-0 items-center gap-2 px-3 py-2.5 font-medium text-muted hover">
+        Pausados <span class="rounded-full bg-gh-border/60 px-2 text-xs">{{ resume()?.paused.qtd ?? 0 }}</span></button>
+      <button (click)="setStatus(resume()?.resolved.value ?? 'all')" [ngClass]="statusSelected() == (resume()?.resolved.value ?? 'all') ? 'border-b-2 border-primary text-muted-dark' : 'text-muted'" class="flex shrink-0 items-center gap-2 px-3 py-2.5 font-medium text-muted hover">
+        Resolvidos <span class="rounded-full bg-gh-border/60 px-2 text-xs">{{ resume()?.resolved.qtd ?? 0 }}</span>
+      </button>
+      <button (click)="setStatus(resume()?.closed.value ?? 'all')" [ngClass]="statusSelected() == (resume()?.closed.value ?? 'all') ? 'border-b-2 border-primary text-muted-dark' : 'text-muted'" class="flex shrink-0 items-center gap-2 px-3 py-2.5 font-medium text-muted hover">
+        Fechados <span class="rounded-full bg-gh-border/60 px-2 text-xs">{{ resume()?.closed.qtd ?? 0 }}</span>
+      </button>
+    </div>
+
+    <div class="grid gap-2 border-b border-border p-3 sm:grid-cols-3">
+      <input
+        id="fSearch"
+        type="search"
+        placeholder="Buscar por título ou #"
+        class="rounded-md border border-border px-3 py-1.5 focus:border-gh-blue focus:outline-none focus:ring-2 focus:ring-gh-blue/30"
+      />
+      <select id="fPrio" class="rounded-md border border-border bg-gh-subtle px-2 py-1.5 focus:border-gh-blue focus:outline-none focus:ring-2 focus:ring-gh-blue/30">
+        <option value="">Prioridade: todas</option>
+        <option>Alta</option>
+        <option>Média</option>
+        <option>Baixa</option>
+      </select>
+      <select id="fSort" class="rounded-md border border-border bg-gh-subtle px-2 py-1.5 focus:border-gh-blue focus:outline-none focus:ring-2 focus:ring-gh-blue/30">
+        <option value="updated">Ordenar: mais recentes</option>
+        <option value="prio">Ordenar: maior prioridade</option>
+        <option value="progress">Ordenar: menor progresso</option>
+      </select>
+    </div>
+
+    <ul id="list" class="divide-y divide-border">
+      @for (ticket of tickets(); track ticket.id) {
+        <li class="flex flex-col gap-3 px-4 py-3 md:flex-row md:items-center">
+          <div class="min-w-0 flex-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <a [routerLink]="['/ticket', ticket.id]" class="font-medium hover:text-blue-600 hover:underline">{{ ticket.title }}</a>
+              <span class="inline-block whitespace-nowrap rounded-full border px-2 py-0.5 text-xs font-medium border-gh-yellow/40 bg-yellow-50 text-gh-yellow">Aguardando</span>
+            </div>
+            <div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
+              <span>#{{ ticket.id }}</span
+              ><span>Solicitante: {{ ticket.createdByName }}</span>
+              <span class="inline-flex items-center gap-1.5 font-medium text-gh-yellow"><span class="h-2 w-2 rounded-full bg-current"></span>Média</span>
+              <span>Atualizado em {{ ticket.updatedAt }}</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 md:w-40">
+            <div class="h-2 flex-1 overflow-hidden rounded-full bg-gh-border/60"><div class="h-full bg-gh-green" style="width: 30%"></div></div>
+            <span class="w-9 text-right text-sm text-muted">{{ ticket.progress }}%</span>
+          </div>
+          <div class="flex gap-2 md:w-48 md:justify-end">
+            <button data-transfer="1040" class="rounded-md border border-border bg-neutral-50 px-3 py-1 text-sm font-medium hover:bg-white">Transferir</button>
+            <a [routerLink]="['/ticket', ticket.id]" class="rounded-md border border-black/10 bg-green-700 text-white hover:bg-gh-greenH px-3 py-1 text-sm font-medium">Atualizar</a>
+          </div>
+        </li>
+      }
+    </ul>
+    <div id="empty" class="hidden px-4 py-12 text-center text-muted">Nenhum ticket encontrado com esses filtros.</div>
+  </section>
+</app-container>

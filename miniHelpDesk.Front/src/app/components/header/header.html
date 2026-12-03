@@ -9,8 +9,8 @@
         Help Desk
       </a>
       <nav class="absolute left-1/2 hidden -translate-x-1/2 gap-4 text-[12.35px] sm:flex">
-        <a href="index.html" class="font-semibold hover:text-header-foreground-hover">Dashboard</a>
-        <a href="#" class="hover:text-header-foreground-hover">Tickets</a>
+        <a [routerLink]="['/']" class="font-semibold hover:text-header-foreground-hover">Dashboard</a>
+        <a [routerLink]="['/my-tickets']" class="hover:text-header-foreground-hover">Meus Tickets</a>
         <a href="#" class="hover:text-header-foreground-hover">Relatórios</a>
       </nav>
       <div class="flex items-center gap-3">
