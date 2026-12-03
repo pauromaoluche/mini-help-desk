@@ -3,10 +3,11 @@
     public class MyTicketResumeResponse
     {
         public int Total { get; set; } = 0;
-        public int Backlog { get; set; } = 0;
-        public int Paused { get; set; } = 0;
-        public int InProgress { get; set; } = 0;
-        public int Resolved { get; set; } = 0;
-        public int Closed { get; set; } = 0;
+
+        public MyTicketResumeItemResponse Backlog { get; set; } = new MyTicketResumeItemResponse();
+        public MyTicketResumeItemResponse Paused { get; set; } = new MyTicketResumeItemResponse();
+        public MyTicketResumeItemResponse InProgress { get; set; } = new MyTicketResumeItemResponse();
+        public MyTicketResumeItemResponse Resolved { get; set; } = new MyTicketResumeItemResponse();
+        public MyTicketResumeItemResponse Closed { get; set; } = new MyTicketResumeItemResponse();
     }
 }

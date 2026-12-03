@@ -59,12 +59,31 @@ namespace miniHelpDesk.Infrastructure.Repositories
                 .FirstOrDefaultAsync(t => t.Id == id);
         }
 
-        public async Task<List<Ticket>> GetByUserIdAsync(int userId)
+        public async Task<List<Ticket>> GetByUserIdAsync(int userId, TicketFilter? filters = null)
         {
-            return await _ticketDbContext.Tickets
+            var query = _ticketDbContext.Tickets
                 .Include(t => t.AssignedTo)
+                .Include(t => t.Sector)
+                .Include(t => t.CreatedBy)
                 .Where(t => t.AssignedToId == userId)
-                .ToListAsync();
+                .AsQueryable();
+
+            if (filters?.Status.HasValue == true)
+            {
+                query = query.Where(t => t.Status == filters.Status.Value);
+            }
+
+            if (filters?.Category.HasValue == true)
+            {
+                query = query.Where(t => t.Category == filters.Category.Value);
+            }
+
+            if (filters?.Priority.HasValue == true)
+            {
+                query = query.Where(t => t.Priority == filters.Priority.Value);
+            }
+
+            return await query.ToListAsync();
         }
 
         public async Task<Ticket> CreateAsync(Ticket ticket)

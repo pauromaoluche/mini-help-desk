@@ -74,11 +74,18 @@ namespace miniHelpDesk.Application.Services
             throw new ApiException(400, "invalid_assigned_filter", "Assigned filter must be 'all', 'empty' or a valid user id.");
         }
 
-        public async Task<List<TicketSummaryResponse>> GetMyTicketsAsync()
+        public async Task<List<TicketSummaryResponse>> GetMyTicketsAsync(TicketFilterRequest filters)
         {
             var userId = GetCurrentUserId();
 
-            var tickets = await _ticketRepository.GetByUserIdAsync(userId);
+            var ticketFilter = new TicketFilter
+            {
+                Status = filters.Status,
+                Category = filters.Category,
+                Priority = filters.Priority
+            };
+
+            var tickets = await _ticketRepository.GetByUserIdAsync(userId, ticketFilter);
 
             return _mapper.Map<List<TicketSummaryResponse>>(tickets);
         }
@@ -89,17 +96,46 @@ namespace miniHelpDesk.Application.Services
 
             var tickets = await _ticketRepository.GetByUserIdAsync(userId);
 
-            var resume = new MyTicketResumeResponse
-            {
-                Total = tickets.Count,
-                Backlog = tickets.Count(t => t.Status == TicketStatusEnum.Backlog),
-                Paused = tickets.Count(t => t.Status == TicketStatusEnum.Paused),
-                InProgress = tickets.Count(t => t.Status == TicketStatusEnum.InProgress),
-                Resolved = tickets.Count(t => t.Status == TicketStatusEnum.Resolved),
-                Closed = tickets.Count(t => t.Status == TicketStatusEnum.Closed)
-            };
+            var userBacklog = tickets.Count(ticket => ticket.Status == TicketStatusEnum.UserBacklog);
+            var paused = tickets.Count(ticket => ticket.Status == TicketStatusEnum.Paused);
+            var inProgress = tickets.Count(ticket => ticket.Status == TicketStatusEnum.InProgress);
+            var resolved = tickets.Count(ticket => ticket.Status == TicketStatusEnum.Resolved);
+            var closed = tickets.Count(ticket => ticket.Status == TicketStatusEnum.Closed);
 
-            return resume;
+            return new MyTicketResumeResponse
+            {
+                Total = userBacklog + paused + inProgress + resolved + closed,
+                Backlog = new MyTicketResumeItemResponse
+                {
+                    Value = (int)TicketStatusEnum.UserBacklog,
+                    Name = GetDisplayName(TicketStatusEnum.UserBacklog),
+                    Qtd = userBacklog
+                },
+                Paused = new MyTicketResumeItemResponse
+                {
+                    Value = (int)TicketStatusEnum.Paused,
+                    Name = GetDisplayName(TicketStatusEnum.Paused),
+                    Qtd = paused
+                },
+                InProgress = new MyTicketResumeItemResponse
+                {
+                    Value = (int)TicketStatusEnum.InProgress,
+                    Name = GetDisplayName(TicketStatusEnum.InProgress),
+                    Qtd = inProgress
+                },
+                Resolved = new MyTicketResumeItemResponse
+                {
+                    Value = (int)TicketStatusEnum.Resolved,
+                    Name = GetDisplayName(TicketStatusEnum.Resolved),
+                    Qtd = resolved
+                },
+                Closed = new MyTicketResumeItemResponse
+                {
+                    Value = (int)TicketStatusEnum.Closed,
+                    Name = GetDisplayName(TicketStatusEnum.Closed),
+                    Qtd = closed
+                }
+            };
         }
 
         public async Task<TicketDetailResponse> GetByIdAsync(int id)
@@ -249,6 +285,7 @@ namespace miniHelpDesk.Application.Services
 
             if (!assigned)
                 throw new ApiException(400, "ticket_already_assigned", "Ticket is already assigned.");
+            ticket.UpdateStatus(TicketStatusEnum.UserBacklog);
 
             await CreateHistory(ticket, oldAssignedToId, oldStatus, oldCategory, oldPriority);
             await _ticketRepository.SaveChangesAsync();

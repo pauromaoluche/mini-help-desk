@@ -26,9 +26,9 @@ namespace miniHelpDesk.Api.Controllers
         }
 
         [HttpGet("me/summary")]
-        public async Task<IActionResult> GetMyTickets()
+        public async Task<IActionResult> GetMyTickets([FromQuery] TicketFilterRequest filters)
         {
-            var response = await _ticketService.GetMyTicketsAsync();
+            var response = await _ticketService.GetMyTicketsAsync(filters);
 
             return Ok(response);
         }

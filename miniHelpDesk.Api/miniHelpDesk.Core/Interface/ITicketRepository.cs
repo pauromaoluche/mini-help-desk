@@ -9,7 +9,7 @@ namespace miniHelpDesk.Core.Interface
 
         Task<Ticket?> GetByIdAsync(int id);
 
-        Task<List<Ticket>> GetByUserIdAsync(int userId);
+        Task<List<Ticket>> GetByUserIdAsync(int userId, TicketFilter? filters = null);
 
         Task<Ticket> CreateAsync(Ticket ticket);
         
