@@ -10,7 +10,7 @@
   </div>
 </app-container>
 
-<app-modal #previewModal [title]="'Ordem de serviço #' + (selectedTicket()?.id ?? '')">
+<app-modal #previewModal [title]="'Ticket #' + (selectedTicket()?.id ?? '')">
   @if (selectedTicket(); as ticket) {
     <div>
       <div class="border-b border-border pb-3">

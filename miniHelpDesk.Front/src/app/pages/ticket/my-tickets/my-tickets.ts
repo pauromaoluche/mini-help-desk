@@ -7,13 +7,15 @@ import { TicketService } from '../../../services/ticket-service';
 import { RouterLink } from '@angular/router';
 import { MyTicketsResumeResponse } from '../../../models/response/my-tickets-resume-response';
 import { NgClass } from '@angular/common';
+import { Modal } from '../../../components/modal/modal';
 
 @Component({
-  imports: [Container, RouterLink, NgClass],
+  imports: [Container, RouterLink, NgClass, Modal],
   selector: 'app-my-tickets',
   templateUrl: './my-tickets.html',
 })
 export class MyTickets {
+  readonly selectedTicket = signal<TicketSummaryResponse | null>(null);
   readonly tickets = signal<TicketSummaryResponse[]>([]);
   readonly filters = signal<TicketFiltersResponse | null>(null);
   readonly resume = signal<MyTicketsResumeResponse | null>(null);
@@ -64,4 +66,9 @@ export class MyTickets {
       this.searchTickets({ status: Number(status) });
     }
   }
+
+    openTransferTicket(ticket: TicketSummaryResponse, modal: Modal): void {
+      this.selectedTicket.set(ticket);
+      modal.open();
+    }
 }

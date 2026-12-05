@@ -7,12 +7,12 @@
     (click)="close()"
   >
     <section
-      class="max-h-[90vh] w-full max-w-2xl overflow-hidden rounded-md border border-border bg-surface"
+      class="max-h-[90vh] w-full overflow-hidden rounded-md border border-border bg-surface"
+      [class]="sizeClass"
       (click)="$event.stopPropagation()"
     >
       <header class="flex items-center justify-between gap-4 border-b border-border bg-neutral-100 px-6 py-3">
         <div class="min-w-0">
-          <p class="mb-1 text-xs font-semibold tracking-widest text-blue-700">Pré-visualização</p>
           <h2 class="truncate font-semibold text-slate-900">{{ title }}</h2>
         </div>
         <button

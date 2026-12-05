@@ -13,21 +13,46 @@
 
   <section class="rounded-md border border-border bg-surface mt-4">
     <div class="flex overflow-x-auto border-b border-border px-2">
-      <button (click)="setStatus('all')" [ngClass]="statusSelected() == 'all' ? 'border-b-2 border-primary text-muted-dark' : 'text-muted'" class="flex shrink-0 items-center gap-2 px-3 py-2.5 font-medium">
+      <button
+        (click)="setStatus('all')"
+        [ngClass]="statusSelected() == 'all' ? 'border-b-2 border-primary text-muted-dark' : 'text-muted'"
+        class="flex shrink-0 items-center gap-2 px-3 py-2.5 font-medium"
+      >
         Todos <span class="rounded-full bg-gh-border/60 px-2 text-xs">{{ resume()?.total ?? 0 }}</span>
       </button>
-      <button (click)="setStatus(resume()?.backlog.value ?? 'all')" [ngClass]="statusSelected() == (resume()?.backlog.value ?? 'all') ? 'border-b-2 border-primary text-muted-dark' : 'text-muted'" class="flex shrink-0 items-center gap-2 px-3 py-2.5 font-medium text-muted hover">
+      <button
+        (click)="setStatus(resume()?.backlog.value ?? 'all')"
+        [ngClass]="statusSelected() == (resume()?.backlog.value ?? 'all') ? 'border-b-2 border-primary text-muted-dark' : 'text-muted'"
+        class="flex shrink-0 items-center gap-2 px-3 py-2.5 font-medium text-muted hover"
+      >
         Backlog <span class="rounded-full bg-gh-border/60 px-2 text-xs">{{ resume()?.backlog.qtd ?? 0 }}</span>
       </button>
-      <button (click)="setStatus(resume()?.inProgress.value ?? 'all')" [ngClass]="statusSelected() == (resume()?.inProgress.value ?? 'all') ? 'border-b-2 border-primary text-muted-dark' : 'text-muted'" class="flex shrink-0 items-center gap-2 px-3 py-2.5 font-medium text-muted hover">
+      <button
+        (click)="setStatus(resume()?.inProgress.value ?? 'all')"
+        [ngClass]="statusSelected() == (resume()?.inProgress.value ?? 'all') ? 'border-b-2 border-primary text-muted-dark' : 'text-muted'"
+        class="flex shrink-0 items-center gap-2 px-3 py-2.5 font-medium text-muted hover"
+      >
         Em progresso <span class="rounded-full bg-gh-border/60 px-2 text-xs">{{ resume()?.inProgress.qtd ?? 0 }}</span>
       </button>
-      <button (click)="setStatus(resume()?.paused.value ?? 'all')" [ngClass]="statusSelected() == (resume()?.paused.value ?? 'all') ? 'border-b-2 border-primary text-muted-dark' : 'text-muted'" class="flex shrink-0 items-center gap-2 px-3 py-2.5 font-medium text-muted hover">
-        Pausados <span class="rounded-full bg-gh-border/60 px-2 text-xs">{{ resume()?.paused.qtd ?? 0 }}</span></button>
-      <button (click)="setStatus(resume()?.resolved.value ?? 'all')" [ngClass]="statusSelected() == (resume()?.resolved.value ?? 'all') ? 'border-b-2 border-primary text-muted-dark' : 'text-muted'" class="flex shrink-0 items-center gap-2 px-3 py-2.5 font-medium text-muted hover">
+      <button
+        (click)="setStatus(resume()?.paused.value ?? 'all')"
+        [ngClass]="statusSelected() == (resume()?.paused.value ?? 'all') ? 'border-b-2 border-primary text-muted-dark' : 'text-muted'"
+        class="flex shrink-0 items-center gap-2 px-3 py-2.5 font-medium text-muted hover"
+      >
+        Pausados <span class="rounded-full bg-gh-border/60 px-2 text-xs">{{ resume()?.paused.qtd ?? 0 }}</span>
+      </button>
+      <button
+        (click)="setStatus(resume()?.resolved.value ?? 'all')"
+        [ngClass]="statusSelected() == (resume()?.resolved.value ?? 'all') ? 'border-b-2 border-primary text-muted-dark' : 'text-muted'"
+        class="flex shrink-0 items-center gap-2 px-3 py-2.5 font-medium text-muted hover"
+      >
         Resolvidos <span class="rounded-full bg-gh-border/60 px-2 text-xs">{{ resume()?.resolved.qtd ?? 0 }}</span>
       </button>
-      <button (click)="setStatus(resume()?.closed.value ?? 'all')" [ngClass]="statusSelected() == (resume()?.closed.value ?? 'all') ? 'border-b-2 border-primary text-muted-dark' : 'text-muted'" class="flex shrink-0 items-center gap-2 px-3 py-2.5 font-medium text-muted hover">
+      <button
+        (click)="setStatus(resume()?.closed.value ?? 'all')"
+        [ngClass]="statusSelected() == (resume()?.closed.value ?? 'all') ? 'border-b-2 border-primary text-muted-dark' : 'text-muted'"
+        class="flex shrink-0 items-center gap-2 px-3 py-2.5 font-medium text-muted hover"
+      >
         Fechados <span class="rounded-full bg-gh-border/60 px-2 text-xs">{{ resume()?.closed.qtd ?? 0 }}</span>
       </button>
     </div>
@@ -72,7 +97,7 @@
             <span class="w-9 text-right text-sm text-muted">{{ ticket.progress }}%</span>
           </div>
           <div class="flex gap-2 md:w-48 md:justify-end">
-            <button data-transfer="1040" class="rounded-md border border-border bg-neutral-50 px-3 py-1 text-sm font-medium hover:bg-white">Transferir</button>
+            <button (click)="openTransferTicket(ticket, openTransferModal)" class="rounded-md border border-border bg-neutral-50 px-3 py-1 text-sm font-medium hover:bg-white">Transferir</button>
             <a [routerLink]="['/ticket', ticket.id]" class="rounded-md border border-black/10 bg-green-700 text-white hover:bg-gh-greenH px-3 py-1 text-sm font-medium">Atualizar</a>
           </div>
         </li>
@@ -81,3 +106,42 @@
     <div id="empty" class="hidden px-4 py-12 text-center text-muted">Nenhum ticket encontrado com esses filtros.</div>
   </section>
 </app-container>
+
+<app-modal size="small" #openTransferModal [title]="'Transferir ticket'">
+  @if (selectedTicket(); as ticket) {
+    <form>
+      <div class="space-y-4">
+        <p class="text-muted">#{{ ticket.id }} {{ ticket.title }}</p>
+        <div class="grid grid-cols-2 gap-4">
+          <div class="col-span-2">
+            <label class="font-semibold">Setor</label>
+            <select class="mt-1 w-full rounded-md border border-border bg-neutral-50 px-2 py-1.5 focus:border-gh-blue focus:bg-white focus:outline-none focus:ring-2 focus:ring-gh-blue/30"></select>
+          </div>
+          <div>
+            <label class="font-semibold">Categoria</label>
+            <select class="mt-1 w-full rounded-md border border-border bg-neutral-50 px-2 py-1.5 focus:border-gh-blue focus:bg-white focus:outline-none focus:ring-2 focus:ring-gh-blue/30"></select>
+          </div>
+          <div>
+            <label class="font-semibold">Prioridade</label>
+            <select class="mt-1 w-full rounded-md border border-border bg-neutral-50 px-2 py-1.5 focus:border-gh-blue focus:bg-white focus:outline-none focus:ring-2 focus:ring-gh-blue/30"></select>
+          </div>
+          <div class="col-span-2">
+            <label class="font-semibold">Transferir para</label>
+            <select class="mt-1 w-full rounded-md border border-border bg-neutral-50 px-2 py-1.5 focus:border-gh-blue focus:bg-white focus:outline-none focus:ring-2 focus:ring-gh-blue/30"></select>
+          </div>
+        </div>
+        <label for="mNote" class="font-semibold">Motivo <span class="font-normal text-gh-muted">(opcional)</span></label>
+        <textarea
+          id="mNote"
+          rows="3"
+          class="mt-1 w-full rounded-md border border-border bg-neutral-50 px-3 py-2 focus:border-gh-blue focus:bg-white focus:outline-none focus:ring-2 focus:ring-gh-blue/30"
+        ></textarea>
+      </div>
+
+      <div class="flex justify-end gap-2 mt-2 font-medium">
+        <button  type="button" class="rounded-md border border-border bg-white px-3 py-1.5 hover:bg-neutral-100" (click)="openTransferModal.close()">Cancelar</button>
+        <button type="submit" class="rounded-md border border-border bg-primary px-4 py-1.5 text-white hover:bg-primary/80">Transferir</button>
+      </div>
+    </form>
+  }
+</app-modal>
