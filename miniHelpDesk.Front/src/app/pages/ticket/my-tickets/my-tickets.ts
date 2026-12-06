@@ -1,4 +1,6 @@
 import { Component, signal } from '@angular/core';
+import { UserSummaryResponse } from '../../../models/response/user-summary-response';
+import { SectorService } from '../../../services/sector-service';
 import { TicketFiltersResponse } from '../../../models/response/ticket-filters-response';
 import { Container } from '../../../components/container/container';
 import { TicketFilter } from '../../../models/response/ticket-filter';
@@ -8,6 +10,8 @@ import { RouterLink } from '@angular/router';
 import { MyTicketsResumeResponse } from '../../../models/response/my-tickets-resume-response';
 import { NgClass } from '@angular/common';
 import { Modal } from '../../../components/modal/modal';
+import { SectorSummaryResponse } from '../../../models/response/sector-summary-response';
+import { UserService } from '../../../services/user-service';
 
 @Component({
   imports: [Container, RouterLink, NgClass, Modal],
@@ -19,10 +23,12 @@ export class MyTickets {
   readonly tickets = signal<TicketSummaryResponse[]>([]);
   readonly filters = signal<TicketFiltersResponse | null>(null);
   readonly resume = signal<MyTicketsResumeResponse | null>(null);
+  readonly sectors = signal<SectorSummaryResponse[]>([]);
+  readonly users = signal<UserSummaryResponse[]>([]);
 
   readonly statusSelected = signal<string | number>('all');
 
-  constructor(private ticketService: TicketService) {}
+  constructor(private ticketService: TicketService, private sectorService: SectorService, private userService: UserService) {}
 
   ngOnInit(): void {
     this.ticketService.getTicketsFilters().subscribe({
@@ -46,6 +52,8 @@ export class MyTickets {
         console.error('Erro ao buscar resumo de chamados:', error);
       },
     });
+
+    this.getSectors();
   }
 
   searchTickets(filters: TicketFilter = {}): void {
@@ -67,8 +75,29 @@ export class MyTickets {
     }
   }
 
-    openTransferTicket(ticket: TicketSummaryResponse, modal: Modal): void {
-      this.selectedTicket.set(ticket);
-      modal.open();
-    }
+  getSectors(): void {
+    this.sectorService.getSectors().subscribe({
+      next: (sectors) => {
+        this.sectors.set(sectors);
+        console.log('Setores recebidos:', sectors);
+      },
+      error: (error) => console.error('Erro ao buscar setores:', error),
+    });
+  }
+
+  getUsersBySector(sectorId: number): void {
+    this.userService.getUsersBySector(sectorId).subscribe({
+      next: (users) => {
+        this.users.set(users);
+        console.log('Usuários recebidos:', users);
+      },
+      error: (error) => console.error('Erro ao buscar usuários:', error),
+    });
+  }
+
+  openTransferTicket(ticket: TicketSummaryResponse, modal: Modal): void {
+    this.selectedTicket.set(ticket);
+    this.getUsersBySector(ticket.sectorId);
+    modal.open();
+  }
 }
