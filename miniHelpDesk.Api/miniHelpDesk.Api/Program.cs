@@ -147,12 +147,21 @@ builder.Services.AddSwaggerGen(options =>
 
 var app = builder.Build();
 
-using (var scope = app.Services.CreateScope())
+var shouldSeedDatabase = args.Any(arg => string.Equals(arg, "--seed", StringComparison.OrdinalIgnoreCase));
+
+if (shouldSeedDatabase)
 {
+    using var scope = app.Services.CreateScope();
     var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     var passwordHasher = scope.ServiceProvider.GetRequiredService<IPasswordHasher<User>>();
-    UserSeeder.SeedAdminUserAsync(dbContext, passwordHasher).GetAwaiter().GetResult();
+
+    dbContext.Database.Migrate();
     SectorSeeder.SeedSectorAsync(dbContext).GetAwaiter().GetResult();
+    UserSeeder.SeedUsersAsync(dbContext, passwordHasher).GetAwaiter().GetResult();
+    TicketSeeder.SeedTicketsAsync(dbContext).GetAwaiter().GetResult();
+
+    Console.WriteLine("Seed executado com sucesso.");
+    return;
 }
 
 if (app.Environment.IsDevelopment())

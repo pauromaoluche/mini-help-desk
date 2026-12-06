@@ -68,6 +68,12 @@ namespace miniHelpDesk.Application.Services
             return _mapper.Map<List<UserSummaryResponse>>(users);
         }
 
+        public async Task<List<UserSummaryResponse>> GetBySectorAsync(int sectorId)
+        {
+            var users = await _userRepository.GetBySectorAsync(sectorId);
+            return _mapper.Map<List<UserSummaryResponse>>(users);
+        }
+
         public async Task<UserSummaryResponse> CreateAsync(CreateUserRequest data)
         {
             var loggedUserRole = GetLoggedUserRole();
@@ -106,11 +112,16 @@ namespace miniHelpDesk.Application.Services
                 data.Name,
                 data.Email,
                 hashedPassword,
-                data.Role,
-                sectors
+                data.Role
                 );
 
             await _userRepository.CreateAsync(user);
+
+            if (sectors.Any())
+            {
+                user.UpdateSectors(sectors);
+                await _userRepository.UpdateAsync(user);
+            }
 
             return _mapper.Map<UserSummaryResponse>(user);
         }

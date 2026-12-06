@@ -8,6 +8,8 @@ namespace miniHelpDesk.Application.Interfaces
     {
         Task<List<UserSummaryResponse>> GetAllAsync();
 
+        Task<List<UserSummaryResponse>> GetBySectorAsync(int sectorId);
+
         Task<UserSummaryResponse?> GetByIdAsync(int id);
 
         Task<UserSummaryResponse?> GetMeAsync();

@@ -15,17 +15,12 @@ namespace miniHelpDesk.Core.Entities
 
         private User() { }
 
-        public User(string name, string email, string password, UserRoleEnum role, IEnumerable<Sector>? sectors = null)
+        public User(string name, string email, string password, UserRoleEnum role)
         {
             Name = name;
             Email = email;
             Password = password;
             Role = role;
-
-            if (sectors != null)
-            {
-                _sectors.AddRange(sectors);
-            }
         }
 
         public void UpdateDetails(string name, string email, UserRoleEnum role)
@@ -45,17 +40,17 @@ namespace miniHelpDesk.Core.Entities
 
         public void UpdateSectors(IEnumerable<Sector> newSectors)
         {
-            var sectorsToRemove = _sectors.Where(s => !newSectors.Any(ns => ns.Id == s.Id)).ToList();
+            var sectorsToRemove = Sectors.Where(s => !newSectors.Any(ns => ns.Id == s.Id)).ToList();
             foreach (var sector in sectorsToRemove)
             {
-                _sectors.Remove(sector);
+                Sectors.Remove(sector);
             }
 
             foreach (var sector in newSectors)
             {
-                if (!_sectors.Any(s => s.Id == sector.Id))
+                if (!Sectors.Any(s => s.Id == sector.Id))
                 {
-                    _sectors.Add(sector);
+                    Sectors.Add(sector);
                 }
             }
         }

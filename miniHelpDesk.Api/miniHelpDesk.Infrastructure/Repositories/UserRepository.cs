@@ -19,6 +19,14 @@ namespace miniHelpDesk.Infrastructure.Repositories
            return await _userDbContext.Users.ToListAsync();
         }
 
+        public async Task<List<User>> GetBySectorAsync(int sectorId)
+        {
+            return await _userDbContext.Users
+                .Include(u => u.Sectors)
+                .Where(u => u.Sectors.Any(s => s.Id == sectorId))
+                .ToListAsync();
+        }
+
         public async Task<User?> GetByIdAsync(int id)
         {
             return await _userDbContext.Users.FindAsync(id);

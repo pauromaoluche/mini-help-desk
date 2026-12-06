@@ -25,6 +25,13 @@ namespace miniHelpDesk.Api.Controllers
             return Ok(response);
         }
 
+        [HttpGet("sector/{id}")]
+        public async Task<IActionResult> GetBySector([FromRoute] int id) 
+        {
+            var response = await _userService.GetBySectorAsync(id);
+            return Ok(response);
+        }
+
         [HttpGet("{id}")]
         public async Task<IActionResult> GetById([FromRoute] int id)
         {

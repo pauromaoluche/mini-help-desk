@@ -6,6 +6,8 @@ namespace miniHelpDesk.Core.Interface
     {
         Task<List<User>> GetAllAsync();
 
+        Task<List<User>> GetBySectorAsync(int sectorId);
+
         Task<User?> GetByIdAsync(int id);
 
         Task<User?> GetByEmailAsync(string email);
