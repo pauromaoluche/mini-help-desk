@@ -68,4 +68,8 @@ export class TicketService {
   getTicketsFilters() {
     return this.http.get<TicketFiltersResponse>(`${this.apiUrl}/filters`);
   }
+
+  assignTicket(ticketId: string) {
+    return this.http.patch(`${this.apiUrl}/${ticketId}/assign`, {});
+  }
 }

@@ -3,10 +3,11 @@ import { TicketService } from '../../../services/ticket-service';
 import { ActivatedRoute } from '@angular/router';
 import { Container } from '../../../components/container/container';
 import { Modal } from '../../../components/modal/modal';
+import { Button } from '../../../components/button/button';
 import { TicketDetailResponse } from '../../../models/response/ticket-detail-response';
 
 @Component({
-  imports: [Container, Modal],
+  imports: [Container, Modal, Button],
   selector: 'app-ticket-edit',
   templateUrl: './ticket-edit.html',
 })
@@ -21,15 +22,6 @@ export class TicketEdit {
 
   ngOnInit(): void {
     this.getTicket();
-
-/*     this.ticketService.getMyTicketResume().subscribe({
-      next: (resume) => {
-        console.log('Resumo de chamados recebidos:', resume);
-      },
-      error: (error) => {
-        console.error('Erro ao buscar resumo de chamados:', error);
-      },
-    }); */
   }
 
   getTicket(): void {
@@ -42,6 +34,19 @@ export class TicketEdit {
         this.ticket.set(ticket);
       },
       error: (error) => console.error('Erro ao buscar chamado:', error),
+    });
+  }
+
+  assignTicket(): void {
+    if (!this.ticketId) return;
+
+    this.ticketService.assignTicket(this.ticketId).subscribe({
+      next: () => {
+        console.log('Chamado assinado com sucesso');
+        alert('Chamado assinado com sucesso');
+        this.getTicket();
+      },
+      error: (error) => console.error('Erro ao assinar chamado:', error),
     });
   }
 }

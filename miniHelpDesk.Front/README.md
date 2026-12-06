@@ -26,6 +26,16 @@ For a complete list of available schematics (such as `components`, `directives`,
 ng generate --help
 ```
 
+## Button component
+
+Import `Button` into a component to use `<app-button>`. It accepts `variant`
+(`neutral`, the default, or `primary`), `size` (`sm`, `md`, the default, or `lg`),
+`type` (`button`, the default, `submit`, or `reset`), `disabled`, and `title`.
+
+```html
+<app-button variant="primary" size="sm" (click)="save()">Salvar</app-button>
+```
+
 ## Building
 
 To build the project run:
