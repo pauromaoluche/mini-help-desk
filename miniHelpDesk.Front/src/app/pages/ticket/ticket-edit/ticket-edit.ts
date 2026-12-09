@@ -128,5 +128,7 @@ export class TicketEdit {
       },
       error: (error) => console.error('Erro ao transferir chamado:', error),
     });
+
+    this.getTicket();
   }
 }
