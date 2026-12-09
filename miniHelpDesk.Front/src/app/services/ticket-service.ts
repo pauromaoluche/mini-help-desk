@@ -8,6 +8,7 @@ import { API_BASE_URL } from '../config/api.config';
 import { TicketSummaryResponse } from '../models/response/ticket-summary-response';
 import { MyTicketsResumeResponse } from '../models/response/my-tickets-resume-response';
 import { TicketFiltersResponse } from '../models/response/ticket-filters-response';
+import { TransferTicket } from '../models/request/transfer-ticket';
 
 @Injectable({
   providedIn: 'root',
@@ -71,5 +72,9 @@ export class TicketService {
 
   assignTicket(ticketId: string) {
     return this.http.patch(`${this.apiUrl}/${ticketId}/assign`, {});
+  }
+
+  transferTicket(ticketId: string, filters: TransferTicket) {
+    return this.http.patch(`${this.apiUrl}/${ticketId}/transfer`, filters);
   }
 }

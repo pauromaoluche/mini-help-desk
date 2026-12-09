@@ -148,10 +148,9 @@
           <div class="col-span-2">
             <label class="font-semibold">Transferir para</label>
             <select class="mt-1 w-full rounded-md border border-border bg-neutral-50 px-2 py-1.5 focus:border-gh-blue focus:outline-none focus:ring-2 focus:ring-primary">
+              <option [value]="" selected class="capitalize text-body">Nenhum</option>
               @for (user of users(); track user.id) {
-                <option [value]="user.id" [selected]="ticket.assignedToId === user.id" class="capitalize text-body">
-                  {{ user.name }} {{ ticket.assignedToId === user.id ? '(Atual)' : '' }}
-                </option>
+                <option [value]="user.id" class="capitalize text-body">{{ user.name }} {{ ticket.assignedToId === user.id ? '(Atual)' : '' }}</option>
               }
             </select>
           </div>

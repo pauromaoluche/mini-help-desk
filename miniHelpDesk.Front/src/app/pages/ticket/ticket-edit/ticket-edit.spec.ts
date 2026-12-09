@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap } from '@angular/router';
 import { TicketService } from '../../../services/ticket-service';
+import { AuthorizationService } from '../../../services/authorization-service';
 import { TicketEdit } from './ticket-edit';
 
 describe('TicketEdit', () => {
@@ -13,6 +14,7 @@ describe('TicketEdit', () => {
       providers: [
         { provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap({}) } } },
         { provide: TicketService, useValue: {} },
+        { provide: AuthorizationService, useValue: { canTransferTicket: () => false } },
       ],
     }).compileComponents();
 
@@ -47,4 +49,5 @@ describe('TicketEdit', () => {
     fixture.detectChanges();
     expect(button.disabled).toBe(true);
   });
+
 });

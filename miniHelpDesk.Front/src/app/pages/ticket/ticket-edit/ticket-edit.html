@@ -6,7 +6,7 @@
           <h1 class="min-w-0 font-semibold">Problema ao abrir notas fiscais</h1>
           <div class="flex flex-wrap gap-2">
             <app-button (click)="assignTicket()" [disabled]="!ticket() || ticket()?.assignedToId != null" title="Assinar ticket">Assinar ticket</app-button>
-            <app-button disabled="" title="Encaminhar ticket">Encaminhar</app-button>
+            <app-button [disabled]="!canTransferTicket()" (click)="openTransferTicket( openTransferModal)" title="Encaminhar ticket">Encaminhar</app-button>
             <app-button (click)="historyModal.toggle()" title="Ver histórico do ticket">Ver Histórico</app-button>
           </div>
         </div>
@@ -171,21 +171,67 @@
         }
       </li>
     }
-
-    <!--     <li class="py-3">
-      <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <span class="font-medium">Admin</span>
-        <time datetime="2026-10-31T21:08:42" class="text-xs text-muted">31/10/2026 às 21:08</time>
-      </div>
-      <p class="mt-1 text-muted">Responsável: #1 → #2 · Status: Backlog</p>
-      <p class="mt-1">Encaminhando OS para pessoa mais qualificada.</p>
-    </li>
-    <li class="py-3">
-      <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <span class="font-medium">Admin</span>
-        <time datetime="2026-10-31T21:08:03" class="text-xs text-muted">31/10/2026 às 21:08</time>
-      </div>
-      <p class="mt-1 text-muted">Responsável: Não atribuído → #1 · Status: Backlog</p>
-    </li> -->
   </ol>
+</app-modal>
+
+<app-modal size="small" #openTransferModal [title]="'Transferir ticket'">
+  @if (ticket(); as ticket) {
+    <form (ngSubmit)="transferTicket()">
+      <div class="space-y-4">
+        <p class="text-muted">#{{ ticket.id }} {{ ticket.title }}</p>
+        <div class="grid grid-cols-2 gap-4">
+          <div class="col-span-2">
+            <label class="font-semibold">Setor</label>
+            <select
+              #sectorSelect
+              [(ngModel)]="transferData.sectorId"
+              name="sectorId"
+              (change)="getUsersBySector(+sectorSelect.value)"
+              class="mt-1 w-full rounded-md border border-border bg-neutral-50 px-2 py-1.5 focus:border-gh-blue focus:outline-none focus:ring-2 focus:ring-primary"
+            >
+              @for (sector of sectors(); track sector.id) {
+                <option [ngValue]="sector.id" [selected]="ticket.sectorId === sector.id" class="capitalize text-body">{{ sector.name }} {{ ticket.sectorId === sector.id ? '(Atual)' : '' }}</option>
+              }
+            </select>
+          </div>
+          <div>
+            <label class="font-semibold">Categoria</label>
+            <select [(ngModel)]="transferData.category" name="category" class="mt-1 w-full rounded-md border border-border bg-neutral-50 px-2 py-1.5 focus:border-gh-blue focus:outline-none focus:ring-2 focus:ring-primary">
+              @for (category of filters()?.categories; track category.value) {
+                <option [ngValue]="category.value" [selected]="ticket.category === category.value" class="capitalize text-body">
+                  {{ category.name }} {{ ticket.category === category.value ? '(Atual)' : '' }}
+                </option>
+              }
+            </select>
+          </div>
+          <div>
+            <label class="font-semibold">Prioridade</label>
+            <select [(ngModel)]="transferData.priority" name="priority" class="mt-1 w-full rounded-md border border-border bg-neutral-50 px-2 py-1.5 focus:border-gh-blue focus:outline-none focus:ring-2 focus:ring-primary">
+              @for (priority of filters()?.priorities; track priority.value) {
+                <option [ngValue]="priority.value" [selected]="ticket.priority === priority.value" class="capitalize text-body">
+                  {{ priority.name }} {{ ticket.priority === priority.value ? '(Atual)' : '' }}
+                </option>
+              }
+            </select>
+          </div>
+          <div class="col-span-2">
+            <label class="font-semibold">Transferir para</label>
+            <select [(ngModel)]="transferData.newAssignedToId" name="newAssignedToId" class="mt-1 w-full rounded-md border border-border bg-neutral-50 px-2 py-1.5 focus:border-gh-blue focus:outline-none focus:ring-2 focus:ring-primary">
+              <option [ngValue]="null" selected class="capitalize text-body">Nenhum</option>
+              @for (user of users(); track user.id) {
+                <option [ngValue]="user.id" class="capitalize text-body">{{ user.name }} {{ ticket.assignedToId === user.id ? '(Atual)' : '' }}</option>
+              }
+            </select>
+          </div>
+        </div>
+        <label class="font-semibold">Motivo <span class="font-normal text-gh-muted">(opcional)</span></label>
+        <textarea [(ngModel)]="transferData.comment" name="comment" rows="3" class="mt-1 w-full rounded-md border border-border bg-neutral-50 px-3 py-2 focus:border-gh-blue focus:outline-none focus:ring-2 focus:ring-primary"></textarea>
+      </div>
+
+      <div class="flex justify-end gap-2 mt-2 font-medium">
+        <button type="button" class="rounded-md border border-border bg-white px-3 py-1.5 hover:bg-neutral-100" (click)="openTransferModal.close()">Cancelar</button>
+        <button type="submit" class="rounded-md border border-border bg-primary px-4 py-1.5 text-white hover:bg-primary/80">Transferir</button>
+      </div>
+    </form>
+  }
 </app-modal>
