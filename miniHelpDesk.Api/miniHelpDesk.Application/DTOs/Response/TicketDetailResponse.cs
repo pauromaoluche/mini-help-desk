@@ -11,7 +11,9 @@ namespace miniHelpDesk.Application.DTOs.Response
         public TicketPriorityEnum Priority { get; set; }
         public TicketStatusEnum Status { get; set; }
         public int CreatedById { get; set; }
+        public UserReferenceResponse CreatedBy { get; set; } = new();
         public int? AssignedToId { get; set; }
+        public UserReferenceResponse? AssignedTo { get; set; } = new();
         public int SectorId { get; set; }
         public string? AssignedToName { get; set; }
         public DateTime CreatedAt { get; set; }

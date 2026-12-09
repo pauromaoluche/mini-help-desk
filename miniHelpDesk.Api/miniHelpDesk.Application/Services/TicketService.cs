@@ -162,8 +162,9 @@ namespace miniHelpDesk.Application.Services
             );
 
             await _ticketRepository.CreateAsync(ticket);
+            var createdTicket = await _ticketRepository.GetByIdAsync(ticket.Id);
 
-            return _mapper.Map<TicketSummaryResponse>(ticket);
+            return _mapper.Map<TicketSummaryResponse>(createdTicket);
         }
 
         public async Task<TicketDetailResponse> UpdateTicketProgressAsync(int id, UpdateTicketProgressRequest data)

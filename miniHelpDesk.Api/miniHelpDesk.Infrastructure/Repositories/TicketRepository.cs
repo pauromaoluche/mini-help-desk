@@ -53,6 +53,7 @@ namespace miniHelpDesk.Infrastructure.Repositories
         public async Task<Ticket?> GetByIdAsync(int id)
         {
             return await _ticketDbContext.Tickets
+                .Include(t => t.CreatedBy)
                 .Include(t => t.AssignedTo)
                 .Include(t => t.History)
                     .ThenInclude(h => h.ChangedBy)
