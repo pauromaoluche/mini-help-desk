@@ -2,19 +2,39 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap } from '@angular/router';
 import { TicketService } from '../../../services/ticket-service';
 import { AuthorizationService } from '../../../services/authorization-service';
+import { SectorService } from '../../../services/sector-service';
+import { UserService } from '../../../services/user-service';
+import { of, Subject } from 'rxjs';
+import { vi } from 'vitest';
 import { TicketEdit } from './ticket-edit';
 
 describe('TicketEdit', () => {
   let component: TicketEdit;
   let fixture: ComponentFixture<TicketEdit>;
+  const canTransferTicket = vi.fn();
+  const getUsersBySector = vi.fn();
+  const getSectors = vi.fn();
+  const getTicketsFilters = vi.fn();
+  const transferTicket = vi.fn();
 
   beforeEach(async () => {
+    canTransferTicket.mockReset().mockReturnValue(false);
+    getUsersBySector.mockReset().mockReturnValue(of([]));
+    getSectors.mockReset().mockReturnValue(of([{ id: 4, name: 'Suporte' }, { id: 5, name: 'Financeiro' }]));
+    getTicketsFilters.mockReset().mockReturnValue(of({
+      statuses: [],
+      categories: [{ value: 2, name: 'Software' }],
+      priorities: [{ value: 3, name: 'Alta' }],
+    }));
+    transferTicket.mockReset();
     await TestBed.configureTestingModule({
       imports: [TicketEdit],
       providers: [
         { provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap({}) } } },
-        { provide: TicketService, useValue: {} },
-        { provide: AuthorizationService, useValue: { canTransferTicket: () => false } },
+        { provide: TicketService, useValue: { getTicketsFilters, transferTicket } },
+        { provide: SectorService, useValue: { getSectors } },
+        { provide: UserService, useValue: { getUsersBySector } },
+        { provide: AuthorizationService, useValue: { canTransferTicket } },
       ],
     }).compileComponents();
 
@@ -40,7 +60,10 @@ describe('TicketEdit', () => {
       status: 0,
       sectorId: 1,
       assignedToId: null,
+      createdById: 1,
+      createdBy: null,
       createdAt: '2026-01-01',
+      progress: 0,
     });
     fixture.detectChanges();
     expect(button.disabled).toBe(false);
@@ -48,6 +71,86 @@ describe('TicketEdit', () => {
     component.ticket.update((ticket) => ticket && { ...ticket, assignedToId: 1 });
     fixture.detectChanges();
     expect(button.disabled).toBe(true);
+  });
+
+  it('loads transfer options on opening and users for the selected sector', async () => {
+    canTransferTicket.mockReturnValue(true);
+    fixture.detectChanges();
+
+    const button: HTMLButtonElement = fixture.nativeElement.querySelectorAll('app-button button')[1];
+    expect(button.disabled).toBe(true);
+
+    component.ticket.set({
+      id: 1,
+      title: 'Ticket',
+      description: 'Descrição',
+      category: 2,
+      priority: 3,
+      status: 0,
+      sectorId: 4,
+      createdById: 1,
+      createdBy: null,
+      createdAt: '2026-01-01',
+      progress: 0,
+    });
+    fixture.detectChanges();
+    expect(button.disabled).toBe(false);
+    expect(getSectors).not.toHaveBeenCalled();
+    expect(getTicketsFilters).not.toHaveBeenCalled();
+
+    button.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(fixture.nativeElement.querySelector('[role="dialog"]')?.textContent).toContain('#1 Ticket');
+    expect(fixture.nativeElement.querySelector('[role="dialog"]')?.textContent).toContain('Suporte');
+    expect(fixture.nativeElement.querySelector('[role="dialog"]')?.textContent).toContain('Software');
+    expect(fixture.nativeElement.querySelector('[role="dialog"]')?.textContent).toContain('Alta');
+    expect(getSectors).toHaveBeenCalledOnce();
+    expect(getTicketsFilters).toHaveBeenCalledOnce();
+    expect(getUsersBySector).toHaveBeenCalledWith(4);
+    const sector: HTMLSelectElement = fixture.nativeElement.querySelector('select[name="sectorId"]');
+    sector.selectedIndex = 1;
+    sector.dispatchEvent(new Event('change'));
+    expect(getUsersBySector).toHaveBeenCalledWith(5);
+    fixture.nativeElement.querySelector('[aria-label="Fechar modal"]').click();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('[role="dialog"]')).toBeNull();
+  });
+
+  it('refreshes the ticket and closes the modal only after a successful transfer', () => {
+    const response = new Subject<void>();
+    transferTicket.mockReturnValue(response);
+    canTransferTicket.mockReturnValue(true);
+    const refresh = vi.spyOn(component, 'getTicket');
+    const alert = vi.spyOn(window, 'alert').mockImplementation(() => {});
+    component.ticket.set({
+      id: 1,
+      title: 'Ticket',
+      description: 'Descrição',
+      category: 2,
+      priority: 3,
+      status: 0,
+      sectorId: 4,
+      createdById: 1,
+      createdBy: null,
+      createdAt: '2026-01-01',
+      progress: 0,
+    });
+    fixture.detectChanges();
+    fixture.nativeElement.querySelectorAll('app-button button')[1].click();
+    fixture.detectChanges();
+
+    fixture.nativeElement.querySelector('[role="dialog"] form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    expect(transferTicket).toHaveBeenCalledWith(1, { sectorId: 4, category: 2, priority: 3 });
+    expect(refresh).not.toHaveBeenCalled();
+    expect(fixture.nativeElement.querySelector('[role="dialog"]')).not.toBeNull();
+
+    response.next();
+    fixture.detectChanges();
+    expect(refresh).toHaveBeenCalledOnce();
+    expect(fixture.nativeElement.querySelector('[role="dialog"]')).toBeNull();
+    alert.mockRestore();
   });
 
 });

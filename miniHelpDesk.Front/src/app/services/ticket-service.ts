@@ -40,7 +40,7 @@ export class TicketService {
     return this.http.get<TicketSummaryResponse[]>(this.apiUrl, { params });
   }
 
-  getTicket(ticketId: string) {
+  getTicket(ticketId: number) {
     return this.http.get<TicketDetailResponse>(`${this.apiUrl}/${ticketId}`);
   }
 
@@ -74,7 +74,7 @@ export class TicketService {
     return this.http.patch(`${this.apiUrl}/${ticketId}/assign`, {});
   }
 
-  transferTicket(ticketId: string, filters: TransferTicket) {
+  transferTicket(ticketId: number, filters: TransferTicket) {
     return this.http.patch(`${this.apiUrl}/${ticketId}/transfer`, filters);
   }
 }

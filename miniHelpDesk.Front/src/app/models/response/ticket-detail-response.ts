@@ -15,5 +15,6 @@ export interface TicketDetailResponse {
   createdBy: UserReferenceResponse | null;
   createdAt: string;
   updatedAt?: string | null;
+  progress: number;
   history?: TicketHistoryResponse[] | null;
 }

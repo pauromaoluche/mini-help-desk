@@ -9,12 +9,12 @@ import { TicketService } from '../../../services/ticket-service';
 import { RouterLink } from '@angular/router';
 import { MyTicketsResumeResponse } from '../../../models/response/my-tickets-resume-response';
 import { NgClass } from '@angular/common';
-import { Modal } from '../../../components/modal/modal';
 import { SectorSummaryResponse } from '../../../models/response/sector-summary-response';
 import { UserService } from '../../../services/user-service';
+import { TransferTicket } from '../../../components/transfer-ticket/transfer-ticket';
 
 @Component({
-  imports: [Container, RouterLink, NgClass, Modal],
+  imports: [Container, RouterLink, NgClass, TransferTicket],
   selector: 'app-my-tickets',
   templateUrl: './my-tickets.html',
 })
@@ -95,7 +95,7 @@ export class MyTickets {
     });
   }
 
-  openTransferTicket(ticket: TicketSummaryResponse, modal: Modal): void {
+  openTransferTicket(ticket: TicketSummaryResponse, modal: TransferTicket): void {
     this.selectedTicket.set(ticket);
     this.getUsersBySector(ticket.sectorId);
     modal.open();

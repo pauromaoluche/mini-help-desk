@@ -1,0 +1,95 @@
+import { Component, EventEmitter, Input, Output, ViewChild, signal } from '@angular/core';
+import { TransferTicket as TransferTicketData } from '../../models/request/transfer-ticket';
+import { Modal } from '../modal/modal';
+import { TicketDetailResponse } from '../../models/response/ticket-detail-response';
+import { TicketFiltersResponse } from '../../models/response/ticket-filters-response';
+import { UserSummaryResponse } from '../../models/response/user-summary-response';
+import { SectorSummaryResponse } from '../../models/response/sector-summary-response';
+import { UserService } from '../../services/user-service';
+import { TicketService } from '../../services/ticket-service';
+import { SectorService } from '../../services/sector-service';
+import { FormsModule } from '@angular/forms';
+import { TicketSummaryResponse } from '../../models/response/ticket-summary-response';
+
+@Component({
+  imports: [Modal, FormsModule],
+  selector: 'app-transfer-ticket',
+  templateUrl: './transfer-ticket.html',
+})
+export class TransferTicket {
+  @Input() ticket: TicketDetailResponse | TicketSummaryResponse | null = null;
+  @Output() transferred = new EventEmitter<void>();
+  @ViewChild('openTransferModal') private modal!: Modal;
+
+  readonly sectors = signal<SectorSummaryResponse[]>([]);
+  readonly users = signal<UserSummaryResponse[]>([]);
+  readonly filters = signal<TicketFiltersResponse | null>(null);
+
+  transferData: TransferTicketData = {};
+
+  constructor(
+    private ticketService: TicketService,
+    private userService: UserService,
+    private sectorService: SectorService,
+  ) {}
+
+  open(): void {
+    const ticket = this.ticket;
+    if (!ticket) return;
+
+    this.transferData = {
+      sectorId: ticket.sectorId,
+      category: ticket.category,
+      priority: ticket.priority,
+    };
+
+    this.getSectors();
+    this.getUsersBySector(ticket.sectorId);
+    this.getFilters();
+    this.modal.open();
+  }
+
+  getFilters(): void {
+    this.ticketService.getTicketsFilters().subscribe({
+      next: (filters) => {
+        this.filters.set(filters);
+        console.log('Filtros de chamados recebidos:', filters);
+      },
+      error: (error) => console.error('Erro ao buscar filtros de chamados:', error),
+    });
+  }
+
+  getSectors(): void {
+    this.sectorService.getSectors().subscribe({
+      next: (sectors) => {
+        this.sectors.set(sectors);
+        console.log('Setores recebidos:', sectors);
+      },
+      error: (error) => console.error('Erro ao buscar setores:', error),
+    });
+  }
+
+  getUsersBySector(sectorId: number): void {
+    this.userService.getUsersBySector(sectorId).subscribe({
+      next: (users) => {
+        this.users.set(users);
+        console.log('Usuários recebidos:', users);
+      },
+      error: (error) => console.error('Erro ao buscar usuários:', error),
+    });
+  }
+
+  transferTicket(): void {
+    if (!this.ticket) return;
+
+    this.ticketService.transferTicket(this.ticket.id, this.transferData).subscribe({
+      next: () => {
+        console.log('Chamado transferido com sucesso');
+        alert('Chamado transferido com sucesso');
+        this.modal.close();
+        this.transferred.emit();
+      },
+      error: (error) => console.error('Erro ao transferir chamado:', error),
+    });
+  }
+}
