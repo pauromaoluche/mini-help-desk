@@ -15,7 +15,7 @@ namespace miniHelpDesk.Application.DTOs.Response
         public int? AssignedToId { get; set; }
         public UserReferenceResponse? AssignedTo { get; set; } = new();
         public int SectorId { get; set; }
-        public string? AssignedToName { get; set; }
+        public int Progress { get; set; }
         public DateTime CreatedAt { get; set; }
         public DateTime? UpdatedAt { get; set; }
 
