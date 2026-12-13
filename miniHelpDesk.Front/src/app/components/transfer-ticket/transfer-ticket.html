@@ -1,5 +1,5 @@
 <app-modal size="small" #openTransferModal [title]="'Transferir ticket'">
-  @if (ticket; as ticket) {
+  @if (ticket(); as ticket) {
     <form (ngSubmit)="transferTicket()">
       <div class="space-y-4">
         <p class="text-muted">#{{ ticket.id }} {{ ticket.title }}</p>

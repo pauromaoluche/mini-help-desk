@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output, ViewChild, signal } from '@angular/core';
+import { Component, EventEmitter, Output, ViewChild, signal } from '@angular/core';
 import { TransferTicket as TransferTicketData } from '../../models/request/transfer-ticket';
 import { Modal } from '../modal/modal';
 import { TicketDetailResponse } from '../../models/response/ticket-detail-response';
@@ -17,7 +17,7 @@ import { TicketSummaryResponse } from '../../models/response/ticket-summary-resp
   templateUrl: './transfer-ticket.html',
 })
 export class TransferTicket {
-  ticket: TicketDetailResponse | TicketSummaryResponse | null = null;
+  readonly ticket = signal<TicketDetailResponse | TicketSummaryResponse | null>(null);
   @Output() transferred = new EventEmitter<void>();
   @ViewChild('openTransferModal') private modal!: Modal;
 
@@ -36,7 +36,7 @@ export class TransferTicket {
   open(ticket: TicketDetailResponse | TicketSummaryResponse | null): void {
     if (!ticket) return;
 
-    this.ticket = ticket;
+    this.ticket.set(ticket);
 
     this.transferData = {
       sectorId: ticket.sectorId,
@@ -81,9 +81,10 @@ export class TransferTicket {
   }
 
   transferTicket(): void {
-    if (!this.ticket) return;
+    const ticket = this.ticket();
+    if (!ticket) return;
 
-    this.ticketService.transferTicket(this.ticket.id, this.transferData).subscribe({
+    this.ticketService.transferTicket(ticket.id, this.transferData).subscribe({
       next: () => {
         console.log('Chamado transferido com sucesso');
         alert('Chamado transferido com sucesso');
