@@ -9,10 +9,12 @@ import { AuthorizationService } from '../../../services/authorization-service';
 import { TransferTicket as TransferTicketComponent } from '../../../components/transfer-ticket/transfer-ticket';
 import { TicketFiltersResponse } from '../../../models/response/ticket-filters-response';
 import { Select } from '../../../components/select/select';
+import { SelectOption } from '../../../components/select/select-option';
 import { UpdateTicketProgressRequest } from '../../../models/request/update-ticket-progress-request';
+import { FormsModule } from '@angular/forms';
 
 @Component({
-  imports: [Container, Modal, Button, TransferTicketComponent, Select],
+  imports: [Container, Modal, Button, TransferTicketComponent, Select, SelectOption, FormsModule],
   selector: 'app-ticket-edit',
   templateUrl: './ticket-edit.html',
 })
@@ -23,7 +25,12 @@ export class TicketEdit {
   private route = inject(ActivatedRoute);
   private authorizationService = inject(AuthorizationService);
 
-  updateProgressData: UpdateTicketProgressRequest | null = null;
+  updateProgressData: UpdateTicketProgressRequest = {
+    status: 0,
+    priority: 0,
+    category: 0,
+    progress: 0,
+  };
 
   ticketId = this.route.snapshot.paramMap.get('id');
 
@@ -79,10 +86,11 @@ export class TicketEdit {
     });
   }
 
-  updateProgress(progress: number): void {
-    /*   if (!this.ticketId) return;
+  updateProgress(): void {
+    alert('Atualizando progresso...');
+    /* if (!this.ticketId || !this.updateProgressData) return; */
 
-    this.ticketService.updateProgress(this.ticketId, progress).subscribe({
+    /* this.ticketService.updateProgress(this.ticketId, this.updateProgressData).subscribe({
       next: () => {
         console.log('Progresso atualizado com sucesso');
         this.getTicket();

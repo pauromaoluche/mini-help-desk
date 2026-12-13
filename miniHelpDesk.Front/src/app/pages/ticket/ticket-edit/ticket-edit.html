@@ -38,7 +38,7 @@
     </div>
 
     <section class="rounded-md border border-border bg-surface">
-      <form id="form">
+      <form id="form" (ngSubmit)="updateProgress()">
         <div class="space-y-5 p-4">
           <!-- Progresso -->
           <div>
@@ -71,53 +71,42 @@
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
               <label class="font-medium">Status</label>
-              <app-select>
+              <app-select [(ngModel)]="updateProgressData.status" name="status">
                 @for (status of filters()?.statuses; track status.value) {
-                  <option [selected]="ticket()?.status === status.value">{{ status.name }}</option>
+                  <app-option [value]="status.value">{{ status.name }}</app-option>
                 }
               </app-select>
             </div>
             <div>
               <label class="font-medium">Prioridade</label>
-              <app-select>
-                @for (status of filters()?.priorities; track status.value) {
-                  <option [selected]="ticket()?.priority === status.value">{{ status.name }}</option>
+              <app-select [(ngModel)]="updateProgressData.priority" name="priority">
+                @for (priority of filters()?.priorities; track priority.value) {
+                  <app-option [value]="priority.value">{{ priority.name }}</app-option>
                 }
               </app-select>
             </div>
 
             <div>
               <label class="font-medium">Categoria</label>
-              <app-select>
-                @for (status of filters()?.categories; track status.value) {
-                  <option [selected]="ticket()?.category === status.value">{{ status.name }}</option>
+              <app-select [(ngModel)]="updateProgressData.category" name="category">
+                @for (category of filters()?.categories; track category.value) {
+                  <app-option [value]="category.value">{{ category.name }}</app-option>
                 }
               </app-select>
             </div>
           </div>
 
           <div>
-            <label for="comment" class="font-medium">Comentário <span class="font-normal text-gh-muted">(opcional)</span></label>
-            <textarea
-              id="comment"
-              rows="4"
-              placeholder="O que foi feito? Qual é o próximo passo?"
-              class="mt-1 w-full rounded-md border border-border bg-neutral-50 px-3 py-2 focus:border-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/30"
-            ></textarea>
+            <label class="font-medium">Comentário <span class="font-normal text-gh-muted">(opcional)</span></label>
+            <textarea [(ngModel)]="updateProgressData.comment" name="comment" rows="4" placeholder="O que foi feito? Qual é o próximo passo?" class="mt-1 w-full rounded-md border border-border bg-neutral-50 px-3 py-2 focus:border-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/30"></textarea>
           </div>
         </div>
 
         <div class="flex items-center justify-between gap-2 border-t border-border px-4 py-3">
           <span id="dirty" class="hidden text-xs text-gh-muted">Alterações não salvas</span>
           <div class="ml-auto flex gap-2">
-            <button type="button" id="reset" class="rounded-md border border-border bg-white px-3 py-1.5 font-medium hover:bg-neutral-50">Desfazer</button>
-            <button
-              id="submit"
-              type="submit"
-              class="rounded-md border border-black/10 bg-gh-green px-4 py-1.5 font-medium text-white shadow-sm hover:bg-gh-greenH disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              Salvar
-            </button>
+            <app-button>Desfazer</app-button>
+            <app-button variant="primary" type="submit">Salvar</app-button>
           </div>
         </div>
       </form>

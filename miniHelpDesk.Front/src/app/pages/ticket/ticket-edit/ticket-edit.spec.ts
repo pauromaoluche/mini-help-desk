@@ -15,6 +15,7 @@ describe('TicketEdit', () => {
   const getUsersBySector = vi.fn();
   const getSectors = vi.fn();
   const getTicketsFilters = vi.fn();
+  const getTicket = vi.fn();
   const transferTicket = vi.fn();
 
   beforeEach(async () => {
@@ -26,12 +27,13 @@ describe('TicketEdit', () => {
       categories: [{ value: 2, name: 'Software' }],
       priorities: [{ value: 3, name: 'Alta' }],
     }));
+    getTicket.mockReset();
     transferTicket.mockReset();
     await TestBed.configureTestingModule({
       imports: [TicketEdit],
       providers: [
         { provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap({}) } } },
-        { provide: TicketService, useValue: { getTicketsFilters, transferTicket } },
+        { provide: TicketService, useValue: { getTicket, getTicketsFilters, transferTicket } },
         { provide: SectorService, useValue: { getSectors } },
         { provide: UserService, useValue: { getUsersBySector } },
         { provide: AuthorizationService, useValue: { canTransferTicket } },
@@ -45,6 +47,27 @@ describe('TicketEdit', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('updates the ticket priority through the nested select', async () => {
+    component.filters.set({
+      statuses: [],
+      categories: [],
+      priorities: [{ value: 1, name: 'Baixa' }, { value: 3, name: 'Alta' }],
+    });
+    component.ticketId = '1';
+    getTicket.mockReturnValue(of({
+      id: 1, title: 'Ticket', description: '', category: 2, priority: 3, status: 0,
+      sectorId: 4, createdById: 1, createdBy: null, createdAt: '2026-01-01', progress: 0,
+    }));
+    component.getTicket();
+    await fixture.whenStable();
+
+    const select: HTMLSelectElement = fixture.nativeElement.querySelectorAll('app-select select')[1];
+    expect(select.options[select.selectedIndex].textContent).toBe('Alta');
+    select.selectedIndex = 0;
+    select.dispatchEvent(new Event('change'));
+    expect(component.updateProgressData.priority).toBe(1);
   });
 
   it('only enables assignment after an unassigned ticket is loaded', () => {

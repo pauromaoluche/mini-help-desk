@@ -1,3 +1,15 @@
-<select class="mt-1 w-full rounded-md border border-border bg-neutral-50 px-2 py-1.5 focus:border-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/30">
-  <ng-content></ng-content>
+<select
+  [ngModel]="value()"
+  (ngModelChange)="selectValue($event)"
+  [ngModelOptions]="{ standalone: true }"
+  [disabled]="disabled()"
+  (blur)="onTouched()"
+  class="mt-1 w-full rounded-md border border-border bg-neutral-50 px-2 py-1.5 focus:border-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/30"
+>
+  @for (option of options(); track option) {
+    <option [ngValue]="option.value"><ng-container [ngTemplateOutlet]="option.content" /></option>
+  }
 </select>
+<div hidden>
+  <ng-content></ng-content>
+</div>
