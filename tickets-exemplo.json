@@ -1,0 +1,338 @@
+[
+  {
+    "title": "Loop de login apos expiracao da sessao",
+    "description": "Ao deixar o sistema aberto durante o intervalo do almoco, a sessao expira. Ao tentar entrar novamente, a pagina volta ao login repetidamente e so pode ser recuperada limpando os cookies.",
+    "category": 0,
+    "priority": 0,
+    "sectorId": 1
+  },
+  {
+    "title": "Busca de clientes nao encontra sobrenomes acentuados",
+    "description": "A pesquisa por \"Joao Goncalves\" nao retorna o cadastro, embora ele exista e apareca quando buscamos apenas pelo primeiro nome. Isso dificulta localizar clientes pelo telefone durante o atendimento.",
+    "category": 0,
+    "priority": 1,
+    "sectorId": 1
+  },
+  {
+    "title": "Clique duplo cria cobrancas em duplicidade",
+    "description": "Ao confirmar uma cobranca com a conexao lenta, a tela nao da retorno imediato. Se o usuario clicar novamente, duas cobrancas sao registradas para o mesmo pedido; reproduzimos o caso em tres tentativas.",
+    "category": 0,
+    "priority": 2,
+    "sectorId": 1
+  },
+  {
+    "title": "Pagamento aprovado sem criacao do pedido",
+    "description": "Clientes estao sendo cobrados, mas o pedido nao e criado nem aparece no painel. O problema ocorre apos a confirmacao do pagamento e nao ha procedimento disponivel para recuperar a compra; precisamos interromper essa falha imediatamente.",
+    "category": 0,
+    "priority": 3,
+    "sectorId": 1
+  },
+  {
+    "title": "Permitir anexar arquivos ao responder chamados",
+    "description": "Clientes enviam comprovantes e capturas de tela por e-mail, mas nao conseguimos anexa-los a resposta registrada no chamado. Seria util incluir arquivos comuns e manter o historico acessivel a equipe.",
+    "category": 1,
+    "priority": 0,
+    "sectorId": 1
+  },
+  {
+    "title": "Exportar relatorio mensal de chamados por SLA",
+    "description": "A coordenacao precisa consolidar manualmente os atendimentos dentro e fora do prazo. Solicito exportacao por periodo com protocolo, responsavel, datas e situacao do SLA, de preferencia em CSV.",
+    "category": 1,
+    "priority": 1,
+    "sectorId": 1
+  },
+  {
+    "title": "Exibir historico do cliente no formulario do chamado",
+    "description": "Para entender o contexto, a equipe abre varias telas e procura chamados antigos pelo nome. Mostrar os ultimos atendimentos no cadastro do chamado reduziria o tempo de triagem e evitaria perguntas repetidas.",
+    "category": 1,
+    "priority": 2,
+    "sectorId": 1
+  },
+  {
+    "title": "Notificar clientes sobre incidentes em andamento",
+    "description": "Quando uma falha afeta varios clientes, enviamos a mesma atualizacao individualmente. Precisamos selecionar os clientes afetados e publicar uma mensagem de incidente com registro de quem recebeu.",
+    "category": 1,
+    "priority": 3,
+    "sectorId": 1
+  },
+  {
+    "title": "Identificar tipo e tamanho dos anexos",
+    "description": "Na lista de chamados, os anexos aparecem apenas como links sem extensao ou tamanho. Exibir essas informacoes ajudaria a equipe a identificar rapidamente o comprovante correto antes de baixa-lo.",
+    "category": 2,
+    "priority": 0,
+    "sectorId": 1
+  },
+  {
+    "title": "Manter filtros ao voltar para a lista de chamados",
+    "description": "Apos abrir um chamado e voltar a lista, os filtros de status e responsavel sao apagados. A equipe precisa configura-los novamente a cada consulta, mesmo trabalhando no mesmo conjunto de atendimentos.",
+    "category": 2,
+    "priority": 1,
+    "sectorId": 1
+  },
+  {
+    "title": "Atualizar a lista sem recarregar a pagina",
+    "description": "A equipe precisa recarregar toda a tela para visualizar chamados recem-criados. Uma atualizacao da lista em segundo plano ou um botao de atualizar reduziria interrupcoes durante a triagem.",
+    "category": 2,
+    "priority": 2,
+    "sectorId": 1
+  },
+  {
+    "title": "Corrigir contagem desatualizada no painel de atendimento",
+    "description": "O painel continua exibindo chamados pendentes mesmo depois de encerrados e so corrige os numeros apos sair e entrar no sistema. A coordenacao usa esses dados para distribuir a equipe, entao a divergencia esta causando alocacao incorreta.",
+    "category": 2,
+    "priority": 3,
+    "sectorId": 1
+  },
+  {
+    "title": "Organizar rotacao dos logs de atendimento",
+    "description": "Os arquivos de log do servico de notificacoes estao crescendo sem rotacao e ocupando espaco no servidor. Solicitamos retencao por periodo e compactacao dos arquivos antigos para evitar impacto no ambiente.",
+    "category": 3,
+    "priority": 0,
+    "sectorId": 1
+  },
+  {
+    "title": "Atualizar integracao com o provedor de e-mail",
+    "description": "O provedor anunciou a descontinuacao da versao atual da API. Precisamos atualizar a integracao e validar o envio de mensagens antes do prazo informado, mantendo o registro dos envios no chamado.",
+    "category": 3,
+    "priority": 1,
+    "sectorId": 1
+  },
+  {
+    "title": "Arquivar registros antigos para reduzir consultas",
+    "description": "A consulta do historico completo ficou lenta com o crescimento da base. Avaliar o arquivamento de registros encerrados ha mais de dois anos, preservando a busca e as regras internas de retencao.",
+    "category": 3,
+    "priority": 2,
+    "sectorId": 1
+  },
+  {
+    "title": "Renovar certificado do servico de autenticacao",
+    "description": "O certificado usado pelo servico de autenticacao expira em breve. Solicitamos a renovacao e a validacao nos ambientes de homologacao e producao para evitar falhas de acesso para os atendentes.",
+    "category": 3,
+    "priority": 3,
+    "sectorId": 1
+  },
+  {
+    "title": "Corrigir datas exibidas com fuso horario incorreto",
+    "description": "Chamados registrados no fim do expediente aparecem com data do dia seguinte para usuarios de outras filiais. O horario salvo esta correto, mas a tela converte o fuso de forma inconsistente e confunde a ordem dos atendimentos.",
+    "category": 0,
+    "priority": 0,
+    "sectorId": 2
+  },
+  {
+    "title": "API retorna erro ao receber campo opcional vazio",
+    "description": "Ao atualizar o perfil sem preencher o telefone secundario, a API responde com erro 500. O campo e opcional no formulario e deveria aceitar valor vazio sem impedir a gravacao dos demais dados.",
+    "category": 0,
+    "priority": 1,
+    "sectorId": 2
+  },
+  {
+    "title": "Webhook processado duas vezes em pedidos atualizados",
+    "description": "Quando o sistema parceiro repete uma notificacao apos timeout, o evento e aplicado novamente e duplica a atualizacao do pedido. Precisamos tornar o processamento idempotente para evitar divergencia entre sistemas.",
+    "category": 0,
+    "priority": 2,
+    "sectorId": 2
+  },
+  {
+    "title": "Falha de publicacao interrompe acesso de varios clientes",
+    "description": "Apos a ultima publicacao, requisicoes para consultar pedidos passaram a retornar erro e os clientes nao conseguem acompanhar solicitacoes. A versao anterior restaura o servico; investigar e preparar correcao com prioridade.",
+    "category": 0,
+    "priority": 3,
+    "sectorId": 2
+  },
+  {
+    "title": "Integrar cadastro de fornecedores ao sistema corporativo",
+    "description": "A equipe cadastra fornecedores nos dois sistemas e frequentemente encontra dados divergentes. Solicito sincronizacao dos campos principais, com indicacao de falhas para que possam ser corrigidas.",
+    "category": 1,
+    "priority": 0,
+    "sectorId": 2
+  },
+  {
+    "title": "Importar dados de projeto por planilha CSV",
+    "description": "Novos projetos chegam em planilhas e sao cadastrados manualmente, linha por linha. Uma importacao CSV com validacao previa e relatorio de linhas rejeitadas economizaria tempo na abertura de cada projeto.",
+    "category": 1,
+    "priority": 1,
+    "sectorId": 2
+  },
+  {
+    "title": "Registrar alteracoes de configuracao por usuario",
+    "description": "Hoje nao conseguimos identificar quem alterou os parametros de uma integracao nem quando isso aconteceu. Incluir um historico com usuario, data e valores anteriores facilitaria auditorias e diagnosticos.",
+    "category": 1,
+    "priority": 2,
+    "sectorId": 2
+  },
+  {
+    "title": "Adicionar painel de saude das integracoes",
+    "description": "A equipe percebe que uma integracao parou apenas quando os usuarios abrem chamados. Um painel simples com ultima sincronizacao, erros recentes e estado de cada integracao ajudaria a agir antes do impacto.",
+    "category": 1,
+    "priority": 3,
+    "sectorId": 2
+  },
+  {
+    "title": "Reduzir tempo de carregamento da tela de projetos",
+    "description": "A tela demora varios segundos quando o usuario possui muitos projetos. A analise inicial aponta consultas repetidas para cada linha; avaliar carregamento conjunto e medir o tempo antes e depois da alteracao.",
+    "category": 2,
+    "priority": 0,
+    "sectorId": 2
+  },
+  {
+    "title": "Adicionar paginacao ao historico de alteracoes",
+    "description": "O historico carrega todos os registros de uma vez e fica dificil de usar em projetos antigos. Paginar os resultados, mantendo a ordenacao mais recente primeiro, tornaria a consulta mais rapida.",
+    "category": 2,
+    "priority": 1,
+    "sectorId": 2
+  },
+  {
+    "title": "Executar testes automatizados antes da publicacao",
+    "description": "Correcoes recentes em um modulo voltaram a quebrar funcionalidades ja entregues. Incluir testes automatizados para os fluxos principais e executa-los no pipeline antes de liberar novas versoes.",
+    "category": 2,
+    "priority": 2,
+    "sectorId": 2
+  },
+  {
+    "title": "Atualizar biblioteca de autenticacao desatualizada",
+    "description": "A biblioteca usada pelo servico de autenticacao esta fora do ciclo de suporte. Planejar a atualizacao, revisar alteracoes incompativeis e validar login, renovacao de token e encerramento de sessao.",
+    "category": 2,
+    "priority": 3,
+    "sectorId": 2
+  },
+  {
+    "title": "Ajustar migracao de banco para preservar dados existentes",
+    "description": "A migracao prevista para a proxima versao altera a estrutura de uma tabela com registros ativos. Revisar o script para manter os dados e permitir implantacao gradual com opcao de rollback.",
+    "category": 3,
+    "priority": 0,
+    "sectorId": 2
+  },
+  {
+    "title": "Remover endpoint legado apos migracao dos clientes",
+    "description": "O endpoint antigo ainda esta disponivel apesar de todos os clientes terem migrado para a versao nova. Confirmar acessos restantes, documentar o encerramento e remover o codigo sem afetar integracoes ativas.",
+    "category": 3,
+    "priority": 1,
+    "sectorId": 2
+  },
+  {
+    "title": "Padronizar configuracao de certificados entre ambientes",
+    "description": "A configuracao de certificados difere entre homologacao e producao e exige ajustes manuais a cada publicacao. Centralizar as instrucoes e automatizar a validacao reduziria erros de implantacao.",
+    "category": 3,
+    "priority": 2,
+    "sectorId": 2
+  },
+  {
+    "title": "Corrigir calculo de comissao em pedidos parcelados",
+    "description": "Em vendas parceladas, o relatorio calcula a comissao sobre o valor total em vez de considerar a regra por parcela. O fechamento deste mes apresenta divergencias para varios vendedores e precisa ser revisado antes do pagamento.",
+    "category": 3,
+    "priority": 3,
+    "sectorId": 2
+  },
+  {
+    "title": "Total da proposta diverge dos itens selecionados",
+    "description": "Ao alterar a quantidade de um item, o total mostrado na proposta nao e atualizado ate recarregar a pagina. O PDF usa o valor antigo, causando envio de cotacoes incorretas aos clientes.",
+    "category": 0,
+    "priority": 0,
+    "sectorId": 3
+  },
+  {
+    "title": "Oportunidade aparece duplicada no funil comercial",
+    "description": "Uma oportunidade criada pela integracao de formularios aparece duas vezes no funil quando o cliente envia o formulario novamente. A duplicidade altera os indicadores e pode levar dois vendedores a contatar a mesma empresa.",
+    "category": 0,
+    "priority": 1,
+    "sectorId": 3
+  },
+  {
+    "title": "Pedido salvo nao aparece na carteira do vendedor",
+    "description": "Depois de confirmar o pedido, a tela informa sucesso, mas ele nao aparece na carteira nem na consulta por cliente. A equipe nao consegue acompanhar as negociacoes aprovadas; reproduzimos o problema em pedidos recentes.",
+    "category": 0,
+    "priority": 2,
+    "sectorId": 3
+  },
+  {
+    "title": "Solicitar aprovacao para descontos acima do limite",
+    "description": "Descontos acima do percentual permitido hoje podem ser aplicados sem validacao. Incluir uma etapa de aprovacao do gerente e registrar a decisao no historico da proposta.",
+    "category": 0,
+    "priority": 3,
+    "sectorId": 3
+  },
+  {
+    "title": "Gerar proposta comercial em PDF com identidade visual",
+    "description": "A equipe copia os dados da cotacao para um documento externo antes de enviar ao cliente. Gerar um PDF com itens, condicoes, validade e logotipo reduziria retrabalho e divergencias.",
+    "category": 1,
+    "priority": 0,
+    "sectorId": 3
+  },
+  {
+    "title": "Atribuir novos leads por regiao de atendimento",
+    "description": "Os leads recebidos pelo formulario ficam sem responsavel ate alguem distribui-los manualmente. Permitir atribuicao conforme a regiao cadastrada ajudaria a responder dentro do prazo combinado.",
+    "category": 1,
+    "priority": 1,
+    "sectorId": 3
+  },
+  {
+    "title": "Exibir previsao de vendas por periodo e vendedor",
+    "description": "A gerencia prepara a previsao semanal somando oportunidades em uma planilha. Um relatorio por vendedor e periodo, com etapa e valor estimado, facilitaria o acompanhamento sem alterar os dados das oportunidades.",
+    "category": 1,
+    "priority": 2,
+    "sectorId": 3
+  },
+  {
+    "title": "Filtrar clientes por data do ultimo contato",
+    "description": "A lista de clientes nao permite localizar quem esta ha mais tempo sem contato. Adicionar um filtro pela data da ultima interacao ajudaria a equipe a organizar o retorno de rotina.",
+    "category": 1,
+    "priority": 3,
+    "sectorId": 3
+  },
+  {
+    "title": "Exportar contatos comerciais para CSV",
+    "description": "A equipe precisa preparar uma lista de contatos para uma campanha autorizada, mas atualmente transcreve os dados manualmente. Disponibilizar exportacao CSV com os campos permitidos e filtros aplicados.",
+    "category": 2,
+    "priority": 0,
+    "sectorId": 3
+  },
+  {
+    "title": "Sinalizar possivel cadastro repetido de empresa",
+    "description": "Empresas com pequenas variacoes no nome sao cadastradas mais de uma vez. Ao criar um cliente, sugerir correspondencias por CNPJ e nome antes de salvar evitaria carteiras e historicos separados.",
+    "category": 2,
+    "priority": 1,
+    "sectorId": 3
+  },
+  {
+    "title": "Exibir resumo de metas e vendas no painel",
+    "description": "Para consultar o desempenho da semana, os vendedores precisam abrir diversos relatorios. Um resumo com meta, valor fechado e oportunidades em andamento tornaria o acompanhamento diario mais simples.",
+    "category": 2,
+    "priority": 2,
+    "sectorId": 3
+  },
+  {
+    "title": "Corrigir sincronizacao de clientes com o ERP",
+    "description": "A sincronizacao com o ERP falha para clientes cujo nome contem caracteres especiais e nao informa quais registros ficaram pendentes. Corrigir o tratamento e exibir uma lista de falhas para reprocessamento.",
+    "category": 2,
+    "priority": 3,
+    "sectorId": 3
+  },
+  {
+    "title": "Atualizar integracao com catalogo de produtos",
+    "description": "O fornecedor do catalogo alterou os campos da API e alguns produtos deixaram de atualizar. Ajustar o mapeamento e validar preco, disponibilidade e codigo antes de substituir os dados atuais.",
+    "category": 3,
+    "priority": 0,
+    "sectorId": 3
+  },
+  {
+    "title": "Revisar rotina noturna de atualizacao de precos",
+    "description": "A rotina de precos esta levando mais tempo a cada semana e as vezes termina depois do inicio do expediente. Analisar consultas e processamento em lotes para concluir a atualizacao dentro da janela noturna.",
+    "category": 3,
+    "priority": 1,
+    "sectorId": 3
+  },
+  {
+    "title": "Remover campos sem uso do cadastro de campanhas",
+    "description": "O cadastro ainda contem campos de uma campanha encerrada que nao sao usados nos relatorios atuais. Confirmar dependencias e remover esses campos em uma atualizacao planejada, sem apagar o historico necessario.",
+    "category": 3,
+    "priority": 2,
+    "sectorId": 3
+  },
+  {
+    "title": "Documentar procedimento de restauracao das propostas",
+    "description": "O procedimento para restaurar propostas arquivadas depende de conhecimento informal da equipe tecnica. Registrar os passos e validar a recuperacao em homologacao para reduzir o tempo de resposta em solicitacoes futuras.",
+    "category": 3,
+    "priority": 3,
+    "sectorId": 3
+  }
+]

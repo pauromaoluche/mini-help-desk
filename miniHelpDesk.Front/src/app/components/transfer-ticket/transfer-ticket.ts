@@ -17,7 +17,7 @@ import { TicketSummaryResponse } from '../../models/response/ticket-summary-resp
   templateUrl: './transfer-ticket.html',
 })
 export class TransferTicket {
-  @Input() ticket: TicketDetailResponse | TicketSummaryResponse | null = null;
+  ticket: TicketDetailResponse | TicketSummaryResponse | null = null;
   @Output() transferred = new EventEmitter<void>();
   @ViewChild('openTransferModal') private modal!: Modal;
 
@@ -33,9 +33,10 @@ export class TransferTicket {
     private sectorService: SectorService,
   ) {}
 
-  open(): void {
-    const ticket = this.ticket;
+  open(ticket: TicketDetailResponse | TicketSummaryResponse | null): void {
     if (!ticket) return;
+
+    this.ticket = ticket;
 
     this.transferData = {
       sectorId: ticket.sectorId,

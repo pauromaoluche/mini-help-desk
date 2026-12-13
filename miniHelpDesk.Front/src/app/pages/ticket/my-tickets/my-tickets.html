@@ -97,7 +97,7 @@
             <span class="w-9 text-right text-sm text-muted">{{ ticket.progress }}%</span>
           </div>
           <div class="flex gap-2 md:w-48 md:justify-end">
-            <button (click)="openTransferTicket(ticket, transferModal)" class="rounded-md border border-border bg-neutral-50 px-3 py-1 text-sm font-medium hover:bg-white">Transferir</button>
+            <button (click)="transferModal.open(ticket)" class="rounded-md border border-border bg-neutral-50 px-3 py-1 text-sm font-medium hover:bg-white">Transferir</button>
             <a [routerLink]="['/ticket', ticket.id]" class="rounded-md border border-black/10 bg-green-700 text-white hover:bg-gh-greenH px-3 py-1 text-sm font-medium">Atualizar</a>
           </div>
         </li>
@@ -107,4 +107,4 @@
   </section>
 </app-container>
 
-<app-transfer-ticket #transferModal [ticket]="selectedTicket()" (transferred)="searchTickets()" />
+<app-transfer-ticket #transferModal (transferred)="searchTickets()" />

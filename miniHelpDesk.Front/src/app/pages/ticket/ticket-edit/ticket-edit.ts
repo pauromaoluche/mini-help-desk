@@ -7,23 +7,39 @@ import { Button } from '../../../components/button/button';
 import { TicketDetailResponse } from '../../../models/response/ticket-detail-response';
 import { AuthorizationService } from '../../../services/authorization-service';
 import { TransferTicket as TransferTicketComponent } from '../../../components/transfer-ticket/transfer-ticket';
+import { TicketFiltersResponse } from '../../../models/response/ticket-filters-response';
+import { Select } from '../../../components/select/select';
+import { UpdateTicketProgressRequest } from '../../../models/request/update-ticket-progress-request';
 
 @Component({
-  imports: [Container, Modal, Button, TransferTicketComponent],
+  imports: [Container, Modal, Button, TransferTicketComponent, Select],
   selector: 'app-ticket-edit',
   templateUrl: './ticket-edit.html',
 })
 export class TicketEdit {
   readonly ticket = signal<TicketDetailResponse | null>(null);
+  readonly filters = signal<TicketFiltersResponse | null>(null);
 
   private route = inject(ActivatedRoute);
   private authorizationService = inject(AuthorizationService);
+
+  updateProgressData: UpdateTicketProgressRequest | null = null;
 
   ticketId = this.route.snapshot.paramMap.get('id');
 
   constructor(private ticketService: TicketService) {}
 
   ngOnInit(): void {
+    this.ticketService.getTicketsFilters().subscribe({
+      next: (filters) => {
+        console.log('Filtros de chamados recebidos:', filters);
+        this.filters.set(filters);
+      },
+      error: (error) => {
+        console.error('Erro ao buscar filtros de chamados:', error);
+      },
+    });
+
     this.getTicket();
   }
 
@@ -35,6 +51,12 @@ export class TicketEdit {
       next: (ticket) => {
         console.log('Chamado recebido:', ticket);
         this.ticket.set(ticket);
+        this.updateProgressData = {
+          status: ticket.status,
+          category: ticket.category,
+          priority: ticket.priority,
+          progress: ticket.progress,
+        };
       },
       error: (error) => console.error('Erro ao buscar chamado:', error),
     });
@@ -55,5 +77,17 @@ export class TicketEdit {
       },
       error: (error) => console.error('Erro ao assinar chamado:', error),
     });
+  }
+
+  updateProgress(progress: number): void {
+    /*   if (!this.ticketId) return;
+
+    this.ticketService.updateProgress(this.ticketId, progress).subscribe({
+      next: () => {
+        console.log('Progresso atualizado com sucesso');
+        this.getTicket();
+      },
+      error: (error) => console.error('Erro ao atualizar progresso:', error),
+    }); */
   }
 }
