@@ -149,7 +149,7 @@ namespace miniHelpDesk.Infrastructure.Migrations
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2")
-                        .HasColumnOrder(12);
+                        .HasColumnOrder(14);
 
                     b.Property<int?>("NewAssignedToId")
                         .HasColumnType("int")
@@ -163,33 +163,41 @@ namespace miniHelpDesk.Infrastructure.Migrations
                         .HasColumnType("int")
                         .HasColumnOrder(5);
 
-                    b.Property<int?>("NewStatus")
+                    b.Property<int?>("NewProgress")
                         .HasColumnType("int")
                         .HasColumnOrder(6);
 
-                    b.Property<int?>("OldAssignedToId")
+                    b.Property<int?>("NewStatus")
                         .HasColumnType("int")
                         .HasColumnOrder(7);
 
-                    b.Property<int?>("OldCategory")
+                    b.Property<int?>("OldAssignedToId")
                         .HasColumnType("int")
                         .HasColumnOrder(8);
 
-                    b.Property<int?>("OldPriority")
+                    b.Property<int?>("OldCategory")
                         .HasColumnType("int")
                         .HasColumnOrder(9);
 
-                    b.Property<int?>("OldStatus")
+                    b.Property<int?>("OldPriority")
                         .HasColumnType("int")
                         .HasColumnOrder(10);
 
-                    b.Property<int>("TicketId")
+                    b.Property<int?>("OldProgress")
                         .HasColumnType("int")
                         .HasColumnOrder(11);
 
+                    b.Property<int?>("OldStatus")
+                        .HasColumnType("int")
+                        .HasColumnOrder(12);
+
+                    b.Property<int>("TicketId")
+                        .HasColumnType("int")
+                        .HasColumnOrder(13);
+
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("datetime2")
-                        .HasColumnOrder(13);
+                        .HasColumnOrder(15);
 
                     b.HasKey("Id");
 
