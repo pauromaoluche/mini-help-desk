@@ -9,6 +9,7 @@ import { TicketSummaryResponse } from '../models/response/ticket-summary-respons
 import { MyTicketsResumeResponse } from '../models/response/my-tickets-resume-response';
 import { TicketFiltersResponse } from '../models/response/ticket-filters-response';
 import { TransferTicket } from '../models/request/transfer-ticket';
+import { UpdateTicketProgressRequest } from '../models/request/update-ticket-progress-request';
 
 @Injectable({
   providedIn: 'root',
@@ -45,19 +46,19 @@ export class TicketService {
   }
 
   getMyTickets(filters: TicketFilter = {}) {
-        let params = new HttpParams();
+    let params = new HttpParams();
 
-        if (filters.status != null) {
-          params = params.set('Status', filters.status);
-        }
+    if (filters.status != null) {
+      params = params.set('Status', filters.status);
+    }
 
-        if (filters.priority != null) {
-          params = params.set('Priority', filters.priority);
-        }
+    if (filters.priority != null) {
+      params = params.set('Priority', filters.priority);
+    }
 
-        if (filters.category != null) {
-          params = params.set('Category', filters.category);
-        }
+    if (filters.category != null) {
+      params = params.set('Category', filters.category);
+    }
 
     return this.http.get<TicketSummaryResponse[]>(`${this.apiUrl}/me/summary`, { params });
   }
@@ -76,5 +77,9 @@ export class TicketService {
 
   transferTicket(ticketId: number, filters: TransferTicket) {
     return this.http.patch(`${this.apiUrl}/${ticketId}/transfer`, filters);
+  }
+
+  updateProgress(ticketId: number, data: UpdateTicketProgressRequest) {
+    return this.http.patch(`${this.apiUrl}/${ticketId}/progress`, data);
   }
 }

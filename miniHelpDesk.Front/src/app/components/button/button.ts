@@ -15,6 +15,7 @@ export class Button {
   @Input() type: ButtonType = 'button';
   @Input({ transform: booleanAttribute }) disabled = false;
   @Input() title: string | null = null;
+  @Input('class') buttonClass = '';
 
   readonly variants: Record<ButtonVariant, string> = {
     neutral: 'border border-border bg-white text-body hover:bg-neutral-50 focus-visible:ring-border',

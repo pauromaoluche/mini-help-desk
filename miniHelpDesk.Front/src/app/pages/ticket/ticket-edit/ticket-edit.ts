@@ -87,15 +87,15 @@ export class TicketEdit {
   }
 
   updateProgress(): void {
-    alert('Atualizando progresso...');
-    /* if (!this.ticketId || !this.updateProgressData) return; */
+    if (!this.ticketId || !this.updateProgressData) return;
 
-    /* this.ticketService.updateProgress(this.ticketId, this.updateProgressData).subscribe({
+    this.ticketService.updateProgress(+this.ticketId, this.updateProgressData).subscribe({
       next: () => {
         console.log('Progresso atualizado com sucesso');
+        alert('Progresso atualizado com sucesso');
         this.getTicket();
       },
       error: (error) => console.error('Erro ao atualizar progresso:', error),
-    }); */
+    });
   }
 }
