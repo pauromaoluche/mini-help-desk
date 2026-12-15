@@ -11,7 +11,10 @@ namespace miniHelpDesk.Core.Entities
         public User ChangedBy { get; private set; } = null!;
 
         public int? OldAssignedToId { get; private set; }
+        public User? OldAssignedTo { get; private set; }
+
         public int? NewAssignedToId { get; private set; }
+        public User? NewAssignedTo { get; private set; }
 
         public TicketStatusEnum? OldStatus { get; private set; }
         public TicketStatusEnum? NewStatus { get; private set; }

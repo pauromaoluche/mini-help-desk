@@ -203,6 +203,10 @@ namespace miniHelpDesk.Infrastructure.Migrations
 
                     b.HasIndex("ChangedById");
 
+                    b.HasIndex("NewAssignedToId");
+
+                    b.HasIndex("OldAssignedToId");
+
                     b.HasIndex("TicketId");
 
                     b.ToTable("TicketHistories");
@@ -297,6 +301,14 @@ namespace miniHelpDesk.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
+                    b.HasOne("miniHelpDesk.Core.Entities.User", "NewAssignedTo")
+                        .WithMany()
+                        .HasForeignKey("NewAssignedToId");
+
+                    b.HasOne("miniHelpDesk.Core.Entities.User", "OldAssignedTo")
+                        .WithMany()
+                        .HasForeignKey("OldAssignedToId");
+
                     b.HasOne("miniHelpDesk.Core.Entities.Ticket", "Ticket")
                         .WithMany("History")
                         .HasForeignKey("TicketId")
@@ -304,6 +316,10 @@ namespace miniHelpDesk.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("ChangedBy");
+
+                    b.Navigation("NewAssignedTo");
+
+                    b.Navigation("OldAssignedTo");
 
                     b.Navigation("Ticket");
                 });

@@ -1,26 +1,17 @@
-﻿using miniHelpDesk.Core.Entities.Enums;
-
-namespace miniHelpDesk.Application.DTOs.Response
+﻿namespace miniHelpDesk.Application.DTOs.Response
 {
     public class TicketHistoryResponse
     {
         public int Id { get; set; }
-
-        public int ChangedById { get; set; }
-        public string ChangedByName { get; set; } = string.Empty;
-
-        public int? OldAssignedToId { get; set; }
-        public int? NewAssignedToId { get; set; }
-
-        public string? OldAssignedToName { get; set; }
-        public string? NewAssignedToName { get; set; }
-
-        public TicketStatusEnum? OldStatus { get; set; }
-        public TicketStatusEnum? NewStatus { get; set; }
-        public TicketCategoryEnum? OldCategory { get; set; }
-        public TicketCategoryEnum? NewCategory { get; set; }
-        public TicketPriorityEnum? OldPriority { get; set; }
-        public TicketPriorityEnum? NewPriority { get; set; }
+        public UserReferenceResponse ChangedBy { get; set; } = new();
+        public UserReferenceResponse? OldAssignedTo { get; set; } = new();
+        public UserReferenceResponse? NewAssignedTo { get; set; } = new();
+        public ReferenceResponse? OldStatus { get; set; } = new();
+        public ReferenceResponse? NewStatus { get; set; } = new();
+        public ReferenceResponse? OldCategory { get; set; } = new();
+        public ReferenceResponse? NewCategory { get; set; } = new();
+        public ReferenceResponse? OldPriority { get; set; } = new();
+        public ReferenceResponse? NewPriority { get; set; } = new();
 
         public string? Comment { get; set; }
 

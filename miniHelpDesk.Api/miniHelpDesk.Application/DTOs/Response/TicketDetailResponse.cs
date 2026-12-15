@@ -19,7 +19,7 @@ namespace miniHelpDesk.Application.DTOs.Response
         public DateTime CreatedAt { get; set; }
         public DateTime? UpdatedAt { get; set; }
 
-        public List<TicketHistoryResponse> History { get; set; } = [];
+        public List<TicketHistoryResponse> History { get; set; } = new();
 
     }
 }
