@@ -12,9 +12,10 @@ import { Select } from '../../../components/select/select';
 import { SelectOption } from '../../../components/select/select-option';
 import { UpdateTicketProgressRequest } from '../../../models/request/update-ticket-progress-request';
 import { FormsModule } from '@angular/forms';
+import { DatePipe } from '@angular/common';
 
 @Component({
-  imports: [Container, Modal, Button, TransferTicketComponent, Select, SelectOption, FormsModule],
+  imports: [Container, Modal, Button, TransferTicketComponent, Select, SelectOption, FormsModule, DatePipe],
   selector: 'app-ticket-edit',
   templateUrl: './ticket-edit.html',
 })

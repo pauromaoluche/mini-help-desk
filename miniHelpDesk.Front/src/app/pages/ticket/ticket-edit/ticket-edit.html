@@ -123,37 +123,54 @@
 
 <app-modal #historyModal [title]="'Histórico da ordem de serviço #' + ticketId">
   <ol class="divide-y divide-border text-sm">
-    @for (ticket of ticket()?.history; track ticket.id) {
+    @for (item of ticket()?.history; track item.id) {
       <li class="py-3">
         <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-          <span class="font-semibold bg-primary text-primary-foreground px-2 py-1 rounded-md capitalize">{{ ticket.changedBy.name }}</span>
-          <time datetime="2026-10-31T21:10:20" class="text-xs text-muted">{{ ticket.createdAt }}</time>
+          <span class="font-semibold bg-primary text-primary-foreground px-2 py-1 rounded-md capitalize">{{ item.changedBy.name }}</span>
+          <time [attr.datetime]="item.createdAt" class="text-xs text-muted">
+            {{ item.createdAt | date:'dd/MM/yyyy HH:mm' }}
+          </time>
         </div>
         <div class="space-y-2 text-muted-dark px-4 my-2">
-          @if (ticket.newAssignedTo?.id != ticket.oldAssignedTo?.id) {
-            @if (ticket.oldAssignedTo?.id) {
-              <div>Responsável alterado de <span class="font-semibold">{{ ticket.oldAssignedTo?.name }}</span> para <span class="font-semibold capitalize">{{ ticket.newAssignedTo?.name }}</span>.</div>
+          @if (item.newAssignedTo?.id != item.oldAssignedTo?.id) {
+            @if (item.oldAssignedTo?.id) {
+              <div>
+                Responsável alterado de <span class="font-semibold">{{ item.oldAssignedTo?.name }}</span> para <span class="font-semibold capitalize">{{ item.newAssignedTo?.name }}</span
+                >.
+              </div>
             } @else {
-              <div>Responsável definido como <span class="font-semibold capitalize">{{ ticket.newAssignedTo?.name }}</span>.</div>
+              <div>
+                Responsável definido como <span class="font-semibold capitalize">{{ item.newAssignedTo?.name }}</span
+                >.
+              </div>
             }
           }
 
-          @if (ticket.newStatus?.id != ticket.oldStatus?.id) {
-            <div>Status alterado de <span class="font-semibold">{{ ticket.oldStatus?.name }}</span> para <span class="font-semibold">{{ ticket.newStatus?.name }}</span>.</div>
+          @if (item.newStatus?.id != item.oldStatus?.id) {
+            <div>
+              Status alterado de <span class="font-semibold">{{ item.oldStatus?.name }}</span> para <span class="font-semibold">{{ item.newStatus?.name }}</span
+              >.
+            </div>
           }
 
-          @if (ticket.newPriority?.id != ticket.oldPriority?.id) {
-            <div>Prioridade alterada de <span class="font-semibold">{{ ticket.oldPriority?.name }}</span> para <span class="font-semibold">{{ ticket.newPriority?.name }}</span>.</div>
+          @if (item.newPriority?.id != item.oldPriority?.id) {
+            <div>
+              Prioridade alterada de <span class="font-semibold">{{ item.oldPriority?.name }}</span> para <span class="font-semibold">{{ item.newPriority?.name }}</span
+              >.
+            </div>
           }
 
-          @if (ticket.newCategory?.id != ticket.oldCategory?.id) {
-            <div>Categoria alterada de <span class="font-semibold">{{ ticket.oldCategory?.name }}</span> para <span class="font-semibold">{{ ticket.newCategory?.name }}</span>.</div>
+          @if (item.newCategory?.id != item.oldCategory?.id) {
+            <div>
+              Categoria alterada de <span class="font-semibold">{{ item.oldCategory?.name }}</span> para <span class="font-semibold">{{ item.newCategory?.name }}</span
+              >.
+            </div>
           }
         </div>
-        @if (ticket.comment) {
+        @if (item.comment) {
           <div class="flex flex-col gap-1 mt-2">
             <span class="font-semibold">Comentário:</span>
-            <p class="text-muted-dark ps-4">{{ ticket.comment }}</p>
+            <p class="text-muted-dark ps-4">{{ item.comment }}</p>
           </div>
         }
       </li>

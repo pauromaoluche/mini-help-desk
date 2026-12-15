@@ -13,5 +13,5 @@ export interface TicketHistoryResponse {
   oldPriority?: ReferenceResponse | null;
   newPriority?: ReferenceResponse | null;
   comment?: string | null;
-  createdAt: string;
+  createdAt: Date;
 }
