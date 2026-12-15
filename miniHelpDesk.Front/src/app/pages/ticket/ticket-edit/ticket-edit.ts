@@ -1,4 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
+import { NotFound } from '../../../components/not-found/not-found';
 import { TicketService } from '../../../services/ticket-service';
 import { ActivatedRoute } from '@angular/router';
 import { Container } from '../../../components/container/container';
@@ -15,7 +16,7 @@ import { FormsModule } from '@angular/forms';
 import { DatePipe } from '@angular/common';
 
 @Component({
-  imports: [Container, Modal, Button, TransferTicketComponent, Select, SelectOption, FormsModule, DatePipe],
+  imports: [Container, Modal, Button, TransferTicketComponent, Select, SelectOption, FormsModule, DatePipe, NotFound],
   selector: 'app-ticket-edit',
   templateUrl: './ticket-edit.html',
 })
@@ -98,5 +99,9 @@ export class TicketEdit {
       },
       error: (error) => console.error('Erro ao atualizar progresso:', error),
     });
+  }
+
+  goBack(): void {
+    window.history.back();
   }
 }
