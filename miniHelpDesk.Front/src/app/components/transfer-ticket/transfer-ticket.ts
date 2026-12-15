@@ -39,13 +39,13 @@ export class TransferTicket {
     this.ticket.set(ticket);
 
     this.transferData = {
-      sectorId: ticket.sectorId,
-      category: ticket.category,
-      priority: ticket.priority,
+      sectorId: ticket.sector.id,
+      category: ticket.category.id,
+      priority: ticket.priority.id,
     };
 
     this.getSectors();
-    this.getUsersBySector(ticket.sectorId);
+    this.getUsersBySector(ticket.sector.id);
     this.getFilters();
     this.modal.open();
   }

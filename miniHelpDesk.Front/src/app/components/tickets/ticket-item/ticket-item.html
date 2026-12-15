@@ -4,10 +4,10 @@
   </div>
   <div class="text-xs text-neutral-500">#{{ ticket.id }}</div>
 </td>
-<td class="px-3 py-3">{{ filterName(filterOptions?.priorities, ticket.priority) }}</td>
-<td class="px-3 py-3">{{ filterName(filterOptions?.categories, ticket.category) }}</td>
-<td class="px-3 py-3">{{ filterName(filterOptions?.statuses, ticket.status) }}</td>
-<td class="px-3 py-3" [ngClass]="{ 'text-muted italic': !ticket.assignedToId }">{{ ticket.assignedToId ? ticket.assignedToName : 'Sem responsável' }}</td>
+<td class="px-3 py-3">{{ filterName(filterOptions?.priorities, ticket.priority.id) }}</td>
+<td class="px-3 py-3">{{ filterName(filterOptions?.categories, ticket.category.id) }}</td>
+<td class="px-3 py-3">{{ filterName(filterOptions?.statuses, ticket.status.id) }}</td>
+<td class="px-3 py-3" [ngClass]="{ 'text-muted italic': !ticket.assignedToId }">{{ ticket.assignedToId ? ticket.assignedTo?.name : 'Sem responsável' }}</td>
 <td class="px-4 py-3 text-right">
   <button
     type="button"

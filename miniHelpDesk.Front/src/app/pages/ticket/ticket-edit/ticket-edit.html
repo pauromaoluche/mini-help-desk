@@ -19,19 +19,19 @@
         <dl class="space-y-4">
           <div class="flex flex-col">
             <dt class="text-sm font-medium">Solicitante</dt>
-            <dd class="text-sm">{{ ticket()?.createdBy?.name }}</dd>
+            <dd class="text-sm capitalize">{{ ticket()?.createdBy?.name }}</dd>
           </div>
           <div class="flex flex-col">
             <dt class="text-sm font-medium">Setor</dt>
-            <dd class="text-sm">Financeiro</dd>
+            <dd class="text-sm">{{ ticket()?.sector.name }}</dd>
           </div>
           <div class="flex flex-col">
             <dt class="text-sm font-medium">Responsável</dt>
-            <dd class="text-sm">{{ ticket()?.assignedTo?.name }}</dd>
+            <dd class="text-sm capitalize">{{ ticket()?.assignedTo?.name }}</dd>
           </div>
           <div class="flex flex-col">
             <dt class="text-sm font-medium">Aberto em</dt>
-            <dd class="text-sm">03/11/2026 09:12</dd>
+            <dd class="text-sm">{{ ticket()?.createdAt | date:'dd/MM/yyyy HH:mm' }}</dd>
           </div>
         </dl>
       </section>

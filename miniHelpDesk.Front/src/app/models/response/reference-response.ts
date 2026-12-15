@@ -1,4 +1,4 @@
 export interface ReferenceResponse {
-  id: string;
+  id: number;
   name: string;
 }

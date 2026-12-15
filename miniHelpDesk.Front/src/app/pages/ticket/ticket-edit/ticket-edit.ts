@@ -60,9 +60,9 @@ export class TicketEdit {
         console.log('Chamado recebido:', ticket);
         this.ticket.set(ticket);
         this.updateProgressData = {
-          status: ticket.status,
-          category: ticket.category,
-          priority: ticket.priority,
+          status: ticket.status.id,
+          category: ticket.category.id,
+          priority: ticket.priority.id,
           progress: ticket.progress,
         };
       },

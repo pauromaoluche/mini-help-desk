@@ -87,7 +87,7 @@
             </div>
             <div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
               <span>#{{ ticket.id }}</span
-              ><span>Solicitante: {{ ticket.createdByName }}</span>
+              ><span>Solicitante: {{ ticket.createdBy?.name }}</span>
               <span class="inline-flex items-center gap-1.5 font-medium text-gh-yellow"><span class="h-2 w-2 rounded-full bg-current"></span>Média</span>
               <span>Atualizado em {{ ticket.updatedAt }}</span>
             </div>

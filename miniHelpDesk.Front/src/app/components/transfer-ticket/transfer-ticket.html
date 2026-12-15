@@ -13,7 +13,7 @@
               class="mt-1 w-full rounded-md border border-border bg-neutral-50 px-2 py-1.5 focus:border-gh-blue focus:outline-none focus:ring-2 focus:ring-primary"
             >
               @for (sector of sectors(); track sector.id) {
-                <option [ngValue]="sector.id" [selected]="ticket.sectorId === sector.id" class="capitalize text-body">{{ sector.name }} {{ ticket.sectorId === sector.id ? '(Atual)' : '' }}</option>
+                <option [ngValue]="sector.id" [selected]="ticket.sector.id === sector.id" class="capitalize text-body">{{ sector.name }} {{ ticket.sector.id === sector.id ? '(Atual)' : '' }}</option>
               }
             </select>
           </div>
@@ -25,8 +25,8 @@
               class="mt-1 w-full rounded-md border border-border bg-neutral-50 px-2 py-1.5 focus:border-gh-blue focus:outline-none focus:ring-2 focus:ring-primary"
             >
               @for (category of filters()?.categories; track category.value) {
-                <option [ngValue]="category.value" [selected]="ticket.category === category.value" class="capitalize text-body">
-                  {{ category.name }} {{ ticket.category === category.value ? '(Atual)' : '' }}
+                <option [ngValue]="category.value" [selected]="ticket.category.id === category.value" class="capitalize text-body">
+                  {{ category.name }} {{ ticket.category.id === category.value ? '(Atual)' : '' }}
                 </option>
               }
             </select>
@@ -39,8 +39,8 @@
               class="mt-1 w-full rounded-md border border-border bg-neutral-50 px-2 py-1.5 focus:border-gh-blue focus:outline-none focus:ring-2 focus:ring-primary"
             >
               @for (priority of filters()?.priorities; track priority.value) {
-                <option [ngValue]="priority.value" [selected]="ticket.priority === priority.value" class="capitalize text-body">
-                  {{ priority.name }} {{ ticket.priority === priority.value ? '(Atual)' : '' }}
+                <option [ngValue]="priority.value" [selected]="ticket.priority.id === priority.value" class="capitalize text-body">
+                  {{ priority.name }} {{ ticket.priority.id === priority.value ? '(Atual)' : '' }}
                 </option>
               }
             </select>

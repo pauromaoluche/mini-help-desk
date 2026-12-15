@@ -1,17 +1,19 @@
+import { ReferenceResponse } from "./reference-response";
+import { UserReferenceResponse } from "./user-reference-response";
+
 export interface TicketSummaryResponse {
   id: number;
   title: string;
   description: string;
-  category: number;
-  status: number;
-  priority: number;
-  sectorId: number;
-  sectorName?: string | null;
+  category: ReferenceResponse;
+  status: ReferenceResponse;
+  priority: ReferenceResponse;
+  sector: ReferenceResponse;
   assignedToId?: number | null;
-  assignedToName?: string | null;
+  assignedTo?: UserReferenceResponse | null;
   progress?: number | null;
-  createdById?: number | null;
-  createdByName?: string | null;
-  createdAt: string;
-  updatedAt?: string | null;
+  createdById: number;
+  createdBy: UserReferenceResponse | null;
+  createdAt: Date;
+  updatedAt?: Date | null;
 }
