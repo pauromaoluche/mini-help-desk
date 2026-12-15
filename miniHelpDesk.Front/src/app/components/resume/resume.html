@@ -1,5 +1,14 @@
-<div class="rounded-md border border-border p-4 shadow-xs bg-surface">
-  <div class="text-muted text-xs">{{ label }}</div>
-  <div class="mt-1 text-3xl font-semibold" [ngClass]="color">{{ value }}</div>
-  <div class="mt-1 text-xs text-muted">Meus tickets</div>
+<div class="rounded-xl border border-border bg-surface p-5">
+  <div class="flex items-start justify-between gap-4">
+    <span class="flex size-9 items-center justify-center rounded-lg bg-neutral-100" [ngClass]="color" aria-hidden="true">
+      <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" />
+      </svg>
+    </span>
+    <span class="text-xl font-semibold">{{ value }}</span>
+  </div>
+  <div class="mt-5 flex items-center justify-between">
+    <span class="text-sm font-medium">{{ label }}</span>
+    <span class="text-xs text-muted">Meus tickets</span>
+  </div>
 </div>

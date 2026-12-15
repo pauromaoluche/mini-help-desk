@@ -1,9 +1,8 @@
 import { Component } from '@angular/core';
-import { Container } from '../container/container';
-import { RouterLink } from '@angular/router';
+import { RouterLink, RouterLinkActive } from '@angular/router';
 
 @Component({
-  imports: [Container, RouterLink],
+  imports: [RouterLink, RouterLinkActive],
   selector: 'app-header',
   templateUrl: './header.html',
 })

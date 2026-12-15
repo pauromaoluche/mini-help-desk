@@ -1,6 +1,11 @@
 <app-container>
   <div class="space-y-5">
-    <div class="grid grid-cols-4 gap-4">
+    <div>
+      <p class="mb-5 text-xs text-muted">Workspace <span class="mx-2 text-neutral-300">/</span> <span class="font-medium text-body">Dashboard</span></p>
+      <h1 class="text-xl font-semibold">Dashboard</h1>
+      <p class="mt-1 text-sm text-muted">Acompanhe os tickets e o andamento dos atendimentos.</p>
+    </div>
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
       <app-resume label="Backlog" [value]="resume()?.backlog.qtd ?? 0" color="text-backlog" />
       <app-resume label="Em andamento" [value]="resume()?.inProgress.qtd ?? 0" color="text-in-progress" />
       <app-resume label="Pausados" [value]="resume()?.paused.qtd ?? 0" color="text-paused" />

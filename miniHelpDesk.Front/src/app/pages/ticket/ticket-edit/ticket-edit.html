@@ -1,22 +1,28 @@
 @if (ticket()) {
 <app-container>
-  <div class="space-y-4 lg:col-span-2">
-    <div class="grid grid-cols-7 gap-2">
-      <section class="rounded-md border border-border bg-surface p-4 col-span-5">
+  <div class="space-y-5">
+    <div>
+      <p class="mb-5 text-xs text-muted">Workspace <span class="mx-2 text-neutral-300">/</span> Tickets <span class="mx-2 text-neutral-300">/</span> <span class="font-medium text-body">Detalhes</span></p>
+      <h1 class="text-xl font-semibold">Detalhes do ticket</h1>
+      <p class="mt-1 text-sm text-muted">Acompanhe e atualize as informações do atendimento.</p>
+    </div>
+    <div class="grid gap-4 lg:grid-cols-7">
+      <section class="rounded-xl border border-border bg-surface p-5 lg:col-span-5">
         <div class="flex flex-wrap items-start justify-between gap-3">
-          <h1 class="min-w-0 font-semibold">{{ ticket()?.title }}</h1>
+          <h2 class="min-w-0 font-semibold">{{ ticket()?.title }}</h2>
           <div class="flex flex-wrap gap-2">
             <app-button (click)="assignTicket()" [disabled]="!ticket() || ticket()?.assignedToId != null" title="Assinar ticket">Assinar ticket</app-button>
             <app-button [disabled]="!ticket() || !canTransferTicket()" (click)="transferModal.open(ticket())" title="Encaminhar ticket">Encaminhar</app-button>
             <app-button (click)="historyModal.toggle()" title="Ver histórico do ticket">Ver Histórico</app-button>
           </div>
         </div>
-        <div class="mt-3 text-sm">
-          <span class="font-medium">Descrição: </span>
-          <p>{{ ticket()?.description }}</p>
+        <div class="mt-5 text-sm">
+          <span class="font-medium">Descrição</span>
+          <p class="mt-2 whitespace-pre-wrap leading-relaxed text-muted-dark">{{ ticket()?.description }}</p>
         </div>
       </section>
-      <section class="rounded-md border border-border bg-surface p-4 col-span-2">
+      <section class="rounded-xl border border-border bg-surface p-5 lg:col-span-2">
+        <h2 class="mb-5 font-semibold">Informações</h2>
         <dl class="space-y-4">
           <div class="flex flex-col">
             <dt class="text-sm font-medium">Número</dt>
@@ -42,9 +48,13 @@
       </section>
     </div>
 
-    <section class="rounded-md border border-border bg-surface">
+    <section class="overflow-hidden rounded-xl border border-border bg-surface">
+      <div class="border-b border-border px-5 py-4">
+        <h2 class="font-semibold">Atualizar atendimento</h2>
+        <p class="mt-1 text-xs text-muted">Altere o progresso e os detalhes do ticket.</p>
+      </div>
       <form id="form" (ngSubmit)="updateProgress()">
-        <div class="space-y-5 p-4">
+        <div class="space-y-5 p-5">
           <!-- Progresso -->
           <div []>
             <div class="flex items-baseline justify-between">
@@ -186,5 +196,7 @@
 <app-transfer-ticket #transferModal (transferred)="getTicket()" />
 }
 @else {
-  <app-not-found title="Ticket não encontrado" description="Este ticket não existe." actionLabel="Voltar para tickets" (action)="goBack()"></app-not-found>
+  <app-container>
+    <app-not-found title="Ticket não encontrado" description="Este ticket não existe." actionLabel="Voltar para tickets" (action)="goBack()"></app-not-found>
+  </app-container>
 }

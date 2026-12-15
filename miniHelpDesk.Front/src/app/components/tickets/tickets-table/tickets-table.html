@@ -1,13 +1,16 @@
-<section class="rounded-md border border-border lg:col-span-2 bg-surface">
-  <div class="flex items-center justify-between border-b border-border px-4 py-3">
-    <span class="font-semibold">Todos os tickets</span>
+<section class="overflow-hidden rounded-xl border border-border bg-surface">
+  <div class="flex items-center justify-between border-b border-border px-5 py-5">
+    <div>
+      <h2 class="font-semibold">Todos os tickets</h2>
+      <p class="mt-1 text-xs text-muted">Consulte e acompanhe os atendimentos.</p>
+    </div>
   </div>
 
   <app-tickets-filter [loading]="loading" [filterOptions]="filters" (search)="search.emit($event)" />
 
   <div class="overflow-x-auto">
     <table class="w-full text-left">
-      <thead class="border-b border-border bg-neutral-50 text-xs">
+      <thead class="border-b border-border text-xs text-muted">
         <tr>
           <th class="px-4 py-2 font-semibold">Ticket</th>
           <th class="px-3 py-2 font-semibold">Prioridade</th>

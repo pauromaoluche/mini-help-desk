@@ -1,8 +1,9 @@
 <app-container>
+  <p class="mb-5 text-xs text-muted">Workspace <span class="mx-2 text-neutral-300">/</span> <span class="font-medium text-body">Meus tickets</span></p>
   <div class="flex flex-wrap items-end justify-between gap-3">
     <div>
-      <h1 class="text-2xl font-semibold">Meus tickets</h1>
-      <p class="text-muted">Acompanhe os chamados atribuídos a você e os que você abriu.</p>
+      <h1 class="text-xl font-semibold">Meus tickets</h1>
+      <p class="mt-1 text-sm text-muted">Acompanhe os chamados atribuídos a você e os que você abriu.</p>
     </div>
 
     <div class="inline-flex overflow-hidden rounded-md border border-border bg-white" role="group" aria-label="Visão">
@@ -11,7 +12,7 @@
     </div>
   </div>
 
-  <section class="rounded-md border border-border bg-surface mt-4">
+  <section class="mt-5 overflow-hidden rounded-xl border border-border bg-surface">
     <div class="flex overflow-x-auto border-b border-border px-2">
       <button
         (click)="setStatus('all')"
