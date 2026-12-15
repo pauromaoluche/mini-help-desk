@@ -55,6 +55,7 @@ namespace miniHelpDesk.Infrastructure.Repositories
             return await _ticketDbContext.Tickets
                 .Include(t => t.CreatedBy)
                 .Include(t => t.AssignedTo)
+                .Include(t => t.Sector)
                 .Include(t => t.History)
                     .ThenInclude(h => h.ChangedBy)
                 .FirstOrDefaultAsync(t => t.Id == id);

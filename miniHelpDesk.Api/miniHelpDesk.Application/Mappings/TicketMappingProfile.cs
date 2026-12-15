@@ -14,16 +14,37 @@ namespace miniHelpDesk.Application.Mappings
         {
             CreateMap<CreateTicketRequest, Ticket>();
             CreateMap<Ticket, TicketSummaryResponse>()
-                    .ForMember(dest => dest.CreatedByName,
-                        opt => opt.MapFrom(src => src.CreatedBy != null ? src.CreatedBy.Name : string.Empty))
-                    .ForMember(dest => dest.AssignedToName,
-                        opt => opt.MapFrom(src => src.AssignedTo != null ? src.AssignedTo.Name : null));
+                .ForMember(dest => dest.Category,
+                    opt => opt.MapFrom(src => ToReference((TicketCategoryEnum?)src.Category)))
+                .ForMember(dest => dest.Priority,
+                    opt => opt.MapFrom(src => ToReference((TicketPriorityEnum?)src.Priority)))
+                .ForMember(dest => dest.Status,
+                    opt => opt.MapFrom(src => ToReference((TicketStatusEnum?)src.Status)))
+                .ForMember(dest => dest.Sector,
+                    opt => opt.MapFrom(src => src.Sector))
+                .ForMember(dest => dest.AssignedTo,
+                    opt => opt.MapFrom(src => src.AssignedTo))
+                .ForMember(dest => dest.CreatedBy,
+                    opt => opt.MapFrom(src => src.CreatedBy));
             CreateMap<User, UserReferenceResponse>();
+            CreateMap<Sector, ReferenceResponse>();
             CreateMap<Ticket, TicketDetailResponse>()
+                .ForMember(dest => dest.Category,
+                    opt => opt.MapFrom(src => ToReference((TicketCategoryEnum?)src.Category)))
+                .ForMember(dest => dest.Priority,
+                    opt => opt.MapFrom(src => ToReference((TicketPriorityEnum?)src.Priority)))
+                .ForMember(dest => dest.Status,
+                    opt => opt.MapFrom(src => ToReference((TicketStatusEnum?)src.Status)))
                 .ForMember(dest => dest.CreatedBy,
                     opt => opt.MapFrom(src => src.CreatedBy))
                 .ForMember(dest => dest.AssignedTo,
-                    opt => opt.MapFrom(src => src.AssignedTo));
+                    opt => opt.MapFrom(src => src.AssignedTo))
+                .ForMember(dest => dest.Sector,
+                    opt => opt.MapFrom(src => new ReferenceResponse
+                    {
+                        Id = src.Sector.Id,
+                        Name = src.Sector.Name
+                    }));
 
             CreateMap<TicketHistory, TicketHistoryResponse>()
                 .ForMember(dest => dest.ChangedBy, opt => opt.MapFrom(src => src.ChangedBy))
