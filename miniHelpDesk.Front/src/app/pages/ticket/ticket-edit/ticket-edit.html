@@ -3,7 +3,7 @@
     <div class="grid grid-cols-7 gap-2">
       <section class="rounded-md border border-border bg-surface p-4 col-span-5">
         <div class="flex flex-wrap items-start justify-between gap-3">
-          <h1 class="min-w-0 font-semibold">Problema ao abrir notas fiscais</h1>
+          <h1 class="min-w-0 font-semibold">{{ ticket()?.title }}</h1>
           <div class="flex flex-wrap gap-2">
             <app-button (click)="assignTicket()" [disabled]="!ticket() || ticket()?.assignedToId != null" title="Assinar ticket">Assinar ticket</app-button>
             <app-button [disabled]="!ticket() || !canTransferTicket()" (click)="transferModal.open(ticket())" title="Encaminhar ticket">Encaminhar</app-button>
@@ -18,6 +18,10 @@
       <section class="rounded-md border border-border bg-surface p-4 col-span-2">
         <dl class="space-y-4">
           <div class="flex flex-col">
+            <dt class="text-sm font-medium">Número</dt>
+            <dd class="text-sm capitalize">#{{ ticket()?.id }}</dd>
+          </div>
+          <div class="flex flex-col">
             <dt class="text-sm font-medium">Solicitante</dt>
             <dd class="text-sm capitalize">{{ ticket()?.createdBy?.name }}</dd>
           </div>
@@ -31,7 +35,7 @@
           </div>
           <div class="flex flex-col">
             <dt class="text-sm font-medium">Aberto em</dt>
-            <dd class="text-sm">{{ ticket()?.createdAt | date:'dd/MM/yyyy HH:mm' }}</dd>
+            <dd class="text-sm">{{ ticket()?.createdAt | date: 'dd/MM/yyyy HH:mm' }}</dd>
           </div>
         </dl>
       </section>
@@ -60,11 +64,11 @@
             <div class="mt-2 h-2 overflow-hidden rounded-full bg-gh-border/60"><div id="bar" class="h-full transition-all bg-gh-green"></div></div>
             <input id="progress" type="range" [(ngModel)]="updateProgressData.progress" name="progress" min="0" max="100" step="1" class="mt-2 w-full" />
             <div class="mt-1 flex gap-1.5">
-              <app-button (click)="updateProgressData.progress = 0" class="w-full">0%</app-button>
-              <app-button (click)="updateProgressData.progress = 25" class="w-full">25%</app-button>
-              <app-button (click)="updateProgressData.progress = 50" class="w-full">50%</app-button>
-              <app-button (click)="updateProgressData.progress = 75" class="w-full">75%</app-button>
-              <app-button (click)="updateProgressData.progress = 100" class="w-full">100%</app-button>
+              <app-button (click)="updateProgressData.progress = 0" [variant]="updateProgressData.progress >= 0 ? 'primary' : 'neutral'" class="w-full">0%</app-button>
+              <app-button (click)="updateProgressData.progress = 25" [variant]="updateProgressData.progress >= 25 ? 'primary' : 'neutral'" class="w-full">25%</app-button>
+              <app-button (click)="updateProgressData.progress = 50" [variant]="updateProgressData.progress >= 50 ? 'primary' : 'neutral'" class="w-full">50%</app-button>
+              <app-button (click)="updateProgressData.progress = 75" [variant]="updateProgressData.progress >= 75 ? 'primary' : 'neutral'" class="w-full">75%</app-button>
+              <app-button (click)="updateProgressData.progress = 100" [variant]="updateProgressData.progress >= 100 ? 'primary' : 'neutral'" class="w-full">100%</app-button>
             </div>
             <p id="hint" class="mt-1 hidden text-xs text-gh-muted"></p>
           </div>
@@ -128,7 +132,7 @@
         <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
           <span class="font-semibold bg-primary text-primary-foreground px-2 py-1 rounded-md capitalize">{{ item.changedBy.name }}</span>
           <time [attr.datetime]="item.createdAt" class="text-xs text-muted">
-            {{ item.createdAt | date:'dd/MM/yyyy HH:mm' }}
+            {{ item.createdAt | date: 'dd/MM/yyyy HH:mm' }}
           </time>
         </div>
         <div class="space-y-2 text-muted-dark px-4 my-2">

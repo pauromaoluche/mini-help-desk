@@ -49,6 +49,24 @@ describe('TicketEdit', () => {
     expect(component).toBeTruthy();
   });
 
+  it('highlights only progress buttons below the current value', () => {
+    const buttons = Array.from(fixture.nativeElement.querySelectorAll('app-button button') as NodeListOf<HTMLButtonElement>)
+      .filter((button) => ['0%', '25%', '50%', '75%', '100%'].includes(button.textContent?.trim() ?? ''));
+
+    component.updateProgressData.progress = 25;
+    fixture.detectChanges();
+    expect(buttons.map((button) => button.classList.contains('bg-primary'))).toEqual([true, false, false, false, false]);
+
+    component.updateProgressData.progress = 100;
+    fixture.detectChanges();
+    expect(buttons.map((button) => button.classList.contains('bg-primary'))).toEqual([true, true, true, true, false]);
+
+    buttons[2].click();
+    fixture.detectChanges();
+    expect(component.updateProgressData.progress).toBe(50);
+    expect(buttons.map((button) => button.classList.contains('bg-primary'))).toEqual([true, true, false, false, false]);
+  });
+
   it('updates the ticket priority through the nested select', async () => {
     component.filters.set({
       statuses: [],
