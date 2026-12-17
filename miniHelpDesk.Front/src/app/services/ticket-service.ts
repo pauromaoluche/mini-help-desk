@@ -38,6 +38,10 @@ export class TicketService {
       params = params.set('Category', filters.category);
     }
 
+    if (filters.mySectors != null) {
+      params = params.set('MySectors', filters.mySectors);
+    }
+
     return this.http.get<TicketSummaryResponse[]>(this.apiUrl, { params });
   }
 

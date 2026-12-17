@@ -3,4 +3,5 @@ export interface TicketFilter {
   priority?: number | null;
   category?: number | null;
   assigned?: string | null;
+  mySectors?: boolean | null;
 }

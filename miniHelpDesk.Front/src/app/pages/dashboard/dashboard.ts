@@ -52,7 +52,7 @@ export class Dashboard {
     });
   }
 
-  searchTickets(filters: TicketFilter = { assigned: 'empty' }): void {
+  searchTickets(filters: TicketFilter = { assigned: 'empty', mySectors: true }): void {
     if (this.loadingTickets()) return;
 
     this.loadingTickets.set(true);
