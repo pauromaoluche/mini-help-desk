@@ -14,6 +14,7 @@ import { SelectOption } from '../../../components/select/select-option';
 import { UpdateTicketProgressRequest } from '../../../models/request/update-ticket-progress-request';
 import { FormsModule } from '@angular/forms';
 import { DatePipe } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 
 @Component({
   imports: [Container, Modal, Button, TransferTicketComponent, Select, SelectOption, FormsModule, DatePipe, NotFound],
@@ -23,6 +24,7 @@ import { DatePipe } from '@angular/common';
 export class TicketEdit {
   readonly ticket = signal<TicketDetailResponse | null>(null);
   readonly filters = signal<TicketFiltersResponse | null>(null);
+  readonly ticketState = signal<'loading' | 'loaded' | 'not-found' | 'error'>('loading');
 
   private route = inject(ActivatedRoute);
   private authorizationService = inject(AuthorizationService);
@@ -54,25 +56,43 @@ export class TicketEdit {
 
   getTicket(): void {
     console.log('Buscando chamado com ID:', this.ticketId);
-    if (!this.ticketId) return;
+    if (!this.ticketId) {
+      this.ticket.set(null);
+      this.ticketState.set('error');
+      return;
+    }
 
+    this.ticketState.set('loading');
     this.ticketService.getTicket(+this.ticketId).subscribe({
       next: (ticket) => {
         console.log('Chamado recebido:', ticket);
         this.ticket.set(ticket);
+        if (!ticket) {
+          this.ticketState.set('not-found');
+          return;
+        }
         this.updateProgressData = {
           status: ticket.status.id,
           category: ticket.category.id,
           priority: ticket.priority.id,
           progress: ticket.progress,
         };
+        this.ticketState.set('loaded');
       },
-      error: (error) => console.error('Erro ao buscar chamado:', error),
+      error: (error: unknown) => {
+        console.error('Erro ao buscar chamado:', error);
+        this.ticket.set(null);
+        this.ticketState.set(error instanceof HttpErrorResponse && error.status === 404 ? 'not-found' : 'error');
+      },
     });
   }
 
   canTransferTicket(): boolean {
     return this.authorizationService.canTransferTicket(this.ticket()?.assignedToId);
+  }
+
+  canUpdateProgress(): boolean {
+    return this.authorizationService.canUpdateProgress(this.ticket()?.assignedToId);
   }
 
   assignTicket(): void {
@@ -91,14 +111,19 @@ export class TicketEdit {
   updateProgress(): void {
     if (!this.ticketId || !this.updateProgressData) return;
 
-    this.ticketService.updateProgress(+this.ticketId, this.updateProgressData).subscribe({
-      next: () => {
-        console.log('Progresso atualizado com sucesso');
-        alert('Progresso atualizado com sucesso');
-        this.getTicket();
-      },
-      error: (error) => console.error('Erro ao atualizar progresso:', error),
-    });
+    if (!this.canUpdateProgress()) {
+      alert('Você não tem permissão para atualizar o progresso deste chamado.');
+      return;
+    }
+
+      this.ticketService.updateProgress(+this.ticketId, this.updateProgressData).subscribe({
+        next: () => {
+          console.log('Progresso atualizado com sucesso');
+          alert('Progresso atualizado com sucesso');
+          this.getTicket();
+        },
+        error: (error) => console.error('Erro ao atualizar progresso:', error),
+      });
   }
 
   goBack(): void {

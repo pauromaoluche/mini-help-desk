@@ -27,6 +27,17 @@ export class AuthorizationService {
     return Number.isInteger(currentUserId) && assignedToId != null && currentUserId === assignedToId;
   }
 
+  canUpdateProgress(assignedToId?: number | null): boolean {
+    const claims = this.getClaims();
+
+    if (!claims) {
+      return false;
+    }
+
+    const currentUserId = Number(claims['id']);
+    return Number.isInteger(currentUserId) && assignedToId != null && currentUserId === assignedToId;
+  }
+
   private getClaims(): Record<string, unknown> | null {
     const token = this.authService.getToken();
     const payload = token?.split('.')[1];

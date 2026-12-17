@@ -42,7 +42,7 @@ export class TicketService {
   }
 
   getTicket(ticketId: number) {
-    return this.http.get<TicketDetailResponse>(`${this.apiUrl}/${ticketId}`);
+    return this.http.get<TicketDetailResponse | null>(`${this.apiUrl}/${ticketId}`);
   }
 
   getMyTickets(filters: TicketFilter = {}) {
