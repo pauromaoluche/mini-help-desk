@@ -47,6 +47,11 @@ namespace miniHelpDesk.Infrastructure.Repositories
                 query = query.Where(t => t.AssignedToId == filters.AssignedToId.Value);
             }
 
+            if (filters.Sectors != null && filters.Sectors.Any())
+            {
+                query = query.Where(t => filters.Sectors.Contains(t.SectorId));
+            }
+
             return await query.ToListAsync();
         }
 

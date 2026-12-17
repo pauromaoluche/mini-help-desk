@@ -11,5 +11,7 @@ namespace miniHelpDesk.Application.DTOs.Requests
         public TicketPriorityEnum? Priority { get; set; }
 
         public string? Assigned { get; set; }
+
+        public bool MySectors { get; set; }
     }
 }

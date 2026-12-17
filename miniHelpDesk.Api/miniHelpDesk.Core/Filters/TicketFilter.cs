@@ -13,5 +13,7 @@ namespace miniHelpDesk.Core.Filters
         public int? AssignedToId { get; set; }
 
         public bool OnlyUnassigned { get; set; }
+
+        public List<int> Sectors { get; set; } = new List<int>();
     }
 }
