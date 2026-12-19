@@ -30,7 +30,7 @@ namespace miniHelpDesk.Application.Services
             _httpContextAccessor = httpContextAccessor;
         }
 
-        public async Task<UserSummaryResponse?> GetMeAsync()
+        public async Task<UserDetailResponse?> GetMeAsync()
         {
             var userRequest = _httpContextAccessor.HttpContext?.User;
 
@@ -47,14 +47,14 @@ namespace miniHelpDesk.Application.Services
             if (user is null)
                 return null;
 
-            return _mapper.Map<UserSummaryResponse>(user);
+            return _mapper.Map<UserDetailResponse>(user);
         }
 
-        public async Task<UserSummaryResponse?> GetByIdAsync(int id)
+        public async Task<UserDetailResponse?> GetByIdAsync(int id)
         {
             var user = await _userRepository.GetByIdAsync(id);
 
-            return _mapper.Map<UserSummaryResponse?>(user);
+            return _mapper.Map<UserDetailResponse?>(user);
         }
 
         public async Task<User?> GetByEmailAsync(string email)

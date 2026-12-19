@@ -50,13 +50,16 @@ namespace miniHelpDesk.Application.Services
                 OnlyUnassigned = onlyUnassigned
             };
 
-            if (filters.MySectors && GetLoggedUserRole() != UserRoleEnum.Admin)
+            if (GetLoggedUserRole() != UserRoleEnum.Admin)
             {
                 var userId = GetCurrentUserId();
                 var user = await _userRepository.GetByIdAsync(userId);
                 if (user == null)
                     throw new ApiException(404, "user_not_found", "User not found.");
                 ticketFilter.Sectors = user.Sectors.Select(s => s.Id).ToList();
+            } else if (GetLoggedUserRole() == UserRoleEnum.Admin && filters.SectorId.HasValue) 
+            {
+                ticketFilter.Sectors = new List<int> { filters.SectorId.Value };
             }
 
             var tickets = await _ticketRepository.GetAllAsync(ticketFilter);

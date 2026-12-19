@@ -12,6 +12,6 @@ namespace miniHelpDesk.Application.DTOs.Requests
 
         public string? Assigned { get; set; }
 
-        public bool MySectors { get; set; }
+        public int? SectorId { get; set; }
     }
 }

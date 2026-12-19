@@ -29,7 +29,9 @@ namespace miniHelpDesk.Infrastructure.Repositories
 
         public async Task<User?> GetByIdAsync(int id)
         {
-            return await _userDbContext.Users.FindAsync(id);
+            return await _userDbContext.Users
+                .Include(u => u.Sectors)
+                .FirstOrDefaultAsync(u => u.Id == id);
         }
 
         public async Task<User?> GetByEmailAsync(string email)

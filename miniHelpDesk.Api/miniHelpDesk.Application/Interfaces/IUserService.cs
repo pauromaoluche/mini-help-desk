@@ -10,9 +10,9 @@ namespace miniHelpDesk.Application.Interfaces
 
         Task<List<UserSummaryResponse>> GetBySectorAsync(int sectorId);
 
-        Task<UserSummaryResponse?> GetByIdAsync(int id);
+        Task<UserDetailResponse?> GetByIdAsync(int id);
 
-        Task<UserSummaryResponse?> GetMeAsync();
+        Task<UserDetailResponse?> GetMeAsync();
 
         Task<User?> GetByEmailAsync(string email);
 
