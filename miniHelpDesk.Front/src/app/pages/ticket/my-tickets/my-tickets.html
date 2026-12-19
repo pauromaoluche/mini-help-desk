@@ -80,26 +80,53 @@
 
     <ul id="list" class="divide-y divide-border">
       @for (ticket of tickets(); track ticket.id) {
-        <li class="flex flex-col gap-3 px-4 py-3 md:flex-row md:items-center">
-          <div class="min-w-0 flex-1">
-            <div class="flex flex-wrap items-center gap-2">
-              <a [routerLink]="['/ticket', ticket.id]" class="font-medium hover:text-blue-600 hover:underline">{{ ticket.title }}</a>
-              <span class="inline-block whitespace-nowrap rounded-full border px-2 py-0.5 text-xs font-medium border-gh-yellow/40 bg-yellow-50 text-gh-yellow">Aguardando</span>
-            </div>
-            <div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
-              <span>#{{ ticket.id }}</span
-              ><span>Solicitante: {{ ticket.createdBy?.name }}</span>
-              <span class="inline-flex items-center gap-1.5 font-medium text-gh-yellow"><span class="h-2 w-2 rounded-full bg-current"></span>Média</span>
-              <span>Atualizado em {{ ticket.updatedAt }}</span>
+        <li class="grid gap-x-4 gap-y-4 px-4 py-4 sm:grid-cols-2 lg:grid-cols-12 lg:items-center">
+          <div class="min-w-0 sm:col-span-2 lg:col-span-4">
+            <a [routerLink]="['/ticket', ticket.id]" class="block truncate font-semibold text-body hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-primary" [attr.title]="ticket.title">{{ ticket.title }}</a>
+            <div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
+              <span class="font-medium">#{{ ticket.id }}</span>
+              <span>
+                @if (ticket.updatedAt) {
+                  Atualizado em <time [attr.datetime]="dateTime(ticket.updatedAt)">{{ ticket.updatedAt | date: 'dd/MM/yyyy, HH:mm' }}</time>
+                } @else {
+                  Criado em <time [attr.datetime]="dateTime(ticket.createdAt)">{{ ticket.createdAt | date: 'dd/MM/yyyy, HH:mm' }}</time>
+                }
+              </span>
             </div>
           </div>
-          <div class="flex items-center gap-2 md:w-40">
-            <div class="h-2 flex-1 overflow-hidden rounded-full bg-gh-border/60"><div class="h-full bg-gh-green" style="width: 30%"></div></div>
-            <span class="w-9 text-right text-sm text-muted">{{ ticket.progress }}%</span>
+          <div class="min-w-0 lg:col-span-2">
+            <span class="mb-1 block text-xs text-muted">Status</span>
+            <span class="inline-flex max-w-full items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs font-medium" [ngClass]="statusStyles[ticket.status.id] ?? 'border-neutral-200 bg-neutral-100 text-neutral-700'">
+              <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-current" aria-hidden="true"></span>
+              <span class="truncate">{{ ticket.status.name || 'Não informado' }}</span>
+            </span>
           </div>
-          <div class="flex gap-2 md:w-48 md:justify-end">
-            <button (click)="transferModal.open(ticket)" class="rounded-md border border-border bg-neutral-50 px-3 py-1 text-sm font-medium hover:bg-white">Transferir</button>
-            <a [routerLink]="['/ticket', ticket.id]" class="rounded-md border border-black/10 bg-green-700 text-white hover:bg-gh-greenH px-3 py-1 text-sm font-medium">Atualizar</a>
+          <div class="min-w-0 lg:col-span-2">
+            <span class="mb-1 block text-xs text-muted">Prioridade</span>
+            <span class="inline-flex max-w-full items-center gap-1.5 text-sm font-medium" [ngClass]="priorityStyles[ticket.priority.id] ?? 'text-neutral-600'">
+              <span class="h-2 w-2 shrink-0 rounded-full bg-current" aria-hidden="true"></span>
+              <span class="truncate">{{ ticket.priority.name || 'Não informada' }}</span>
+            </span>
+          </div>
+          <div class="min-w-0 sm:col-span-2 lg:col-span-2">
+            <div class="mb-1 flex items-center justify-between gap-2 text-xs">
+              <span class="text-muted">Progresso</span>
+              <span class="font-medium text-muted-dark">{{ progressValue(ticket.progress) }}%</span>
+            </div>
+            <div
+              role="progressbar"
+              aria-label="Progresso"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              [attr.aria-valuenow]="progressValue(ticket.progress)"
+              class="h-2 overflow-hidden rounded-full bg-neutral-200"
+            >
+              <div class="h-full rounded-full bg-primary transition-[width]" [style.width.%]="progressValue(ticket.progress)"></div>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2 sm:col-span-2 lg:col-span-2 lg:justify-end">
+            <button type="button" (click)="transferModal.open(ticket)" class="rounded-md border border-border bg-neutral-50 px-3 py-1 text-xs font-medium hover:bg-white">Transferir</button>
+            <a [routerLink]="['/ticket', ticket.id]" class="rounded-md border border-primary bg-primary px-3 py-1 text-xs font-medium text-primary-foreground hover:bg-primary/80">Atualizar</a>
           </div>
         </li>
       }

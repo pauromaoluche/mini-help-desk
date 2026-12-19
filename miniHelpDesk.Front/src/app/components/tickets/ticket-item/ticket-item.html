@@ -1,13 +1,13 @@
 <td class="px-4 py-3">
-  <div class="font-semibold hover:text-blue-700 hover:underline">
+  <div class="font-medium hover:text-blue-700 hover:underline">
     <a [routerLink]="['/ticket', ticket.id]">{{ ticket.title }}</a>
   </div>
-  <div class="text-xs text-neutral-500">#{{ ticket.id }}</div>
+  <div class="text-xs text-neutral-500">Número #{{ ticket.id }} | Criado em {{ ticket.createdAt | date:'dd/MM/yyyy' }}</div>
 </td>
 <td class="px-3 py-3">{{ filterName(filterOptions?.priorities, ticket.priority.id) }}</td>
 <td class="px-3 py-3">{{ filterName(filterOptions?.categories, ticket.category.id) }}</td>
 <td class="px-3 py-3">{{ filterName(filterOptions?.statuses, ticket.status.id) }}</td>
-<td class="px-3 py-3" [ngClass]="{ 'text-muted italic': !ticket.assignedToId }">{{ ticket.assignedToId ? ticket.assignedTo?.name : 'Sem responsável' }}</td>
+<td class="px-3 py-3">{{ ticket.createdBy?.name }}</td>
 <td class="px-4 py-3 text-right">
   <button
     type="button"

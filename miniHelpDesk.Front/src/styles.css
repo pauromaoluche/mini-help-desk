@@ -21,7 +21,7 @@
 
   --color-bg: #fafafa;
 
-  --color-body: #18181b;
+  --color-body: #1e1e22;
   --color-muted: #71717a;
   --color-muted-dark: #52525b;
 
@@ -37,7 +37,7 @@
 
   --font-sans: 'Inter Variable', sans-serif;
 
-  --text-xs: 0.7125rem;
+/*   --text-xs: 0.7125rem;
   --text-sm: 0.83125rem;
   --text-base: 0.95rem;
   --text-lg: 1.06875rem;
@@ -49,7 +49,7 @@
   --text-6xl: 3.5625rem;
   --text-7xl: 4.275rem;
   --text-8xl: 5.7rem;
-  --text-9xl: 7.6rem;
+  --text-9xl: 7.6rem; */
 }
 
 body {
