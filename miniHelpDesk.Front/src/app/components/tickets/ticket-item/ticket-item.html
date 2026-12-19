@@ -4,9 +4,19 @@
   </div>
   <div class="text-xs text-neutral-500">Número #{{ ticket.id }} | Criado em {{ ticket.createdAt | date:'dd/MM/yyyy' }}</div>
 </td>
-<td class="px-3 py-3">{{ filterName(filterOptions?.priorities, ticket.priority.id) }}</td>
+<td class="px-3 py-3">
+  <span class="inline-flex max-w-full items-center gap-1.5 font-medium" [ngClass]="priorityStyles[ticket.priority.id] ?? defaultPriorityStyle">
+    <span class="h-2 w-2 shrink-0 rounded-full bg-current" aria-hidden="true"></span>
+    <span>{{ filterName(filterOptions?.priorities, ticket.priority.id, ticket.priority.name) }}</span>
+  </span>
+</td>
 <td class="px-3 py-3">{{ filterName(filterOptions?.categories, ticket.category.id) }}</td>
-<td class="px-3 py-3">{{ filterName(filterOptions?.statuses, ticket.status.id) }}</td>
+<td class="px-3 py-3">
+  <span class="inline-flex max-w-full items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs font-medium" [ngClass]="statusStyles[ticket.status.id] ?? defaultStatusStyle">
+    <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-current" aria-hidden="true"></span>
+    <span>{{ filterName(filterOptions?.statuses, ticket.status.id, ticket.status.name) }}</span>
+  </span>
+</td>
 <td class="px-3 py-3">{{ ticket.createdBy?.name }}</td>
 <td class="px-4 py-3 text-right">
   <button

@@ -8,22 +8,7 @@ import { RouterLink } from '@angular/router';
 import { MyTicketsResumeResponse } from '../../../models/response/my-tickets-resume-response';
 import { NgClass, DatePipe } from '@angular/common';
 import { TransferTicket } from '../../../components/transfer-ticket/transfer-ticket';
-
-const STATUS_STYLES: Record<number, string> = {
-  0: 'border-emerald-200 bg-emerald-50 text-emerald-800',
-  1: 'border-emerald-200 bg-emerald-50 text-emerald-800',
-  2: 'border-amber-200 bg-amber-50 text-amber-800',
-  3: 'border-blue-200 bg-blue-50 text-blue-800',
-  4: 'border-emerald-200 bg-emerald-50 text-emerald-800',
-  5: 'border-neutral-200 bg-neutral-100 text-neutral-700',
-};
-
-const PRIORITY_STYLES: Record<number, string> = {
-  0: 'text-neutral-600',
-  1: 'text-amber-700',
-  2: 'text-orange-700',
-  3: 'text-red-700',
-};
+import { DEFAULT_TICKET_PRIORITY_STYLE, DEFAULT_TICKET_STATUS_STYLE, TICKET_PRIORITY_STYLES, TICKET_STATUS_STYLES } from '../../../components/tickets/ticket-styles';
 
 @Component({
   imports: [Container, RouterLink, NgClass, TransferTicket, DatePipe],
@@ -38,8 +23,10 @@ export class MyTickets {
 
   readonly statusSelected = signal<string | number>('all');
 
-  readonly statusStyles = STATUS_STYLES;
-  readonly priorityStyles = PRIORITY_STYLES;
+  readonly statusStyles = TICKET_STATUS_STYLES;
+  readonly priorityStyles = TICKET_PRIORITY_STYLES;
+  readonly defaultStatusStyle = DEFAULT_TICKET_STATUS_STYLE;
+  readonly defaultPriorityStyle = DEFAULT_TICKET_PRIORITY_STYLE;
 
   constructor(private ticketService: TicketService) {}
 

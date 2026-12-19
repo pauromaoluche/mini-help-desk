@@ -96,14 +96,14 @@
           </div>
           <div class="min-w-0 lg:col-span-2">
             <span class="mb-1 block text-xs text-muted">Status</span>
-            <span class="inline-flex max-w-full items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs font-medium" [ngClass]="statusStyles[ticket.status.id] ?? 'border-neutral-200 bg-neutral-100 text-neutral-700'">
+            <span class="inline-flex max-w-full items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs font-medium" [ngClass]="statusStyles[ticket.status.id] ?? defaultStatusStyle">
               <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-current" aria-hidden="true"></span>
               <span class="truncate">{{ ticket.status.name || 'Não informado' }}</span>
             </span>
           </div>
           <div class="min-w-0 lg:col-span-2">
             <span class="mb-1 block text-xs text-muted">Prioridade</span>
-            <span class="inline-flex max-w-full items-center gap-1.5 text-sm font-medium" [ngClass]="priorityStyles[ticket.priority.id] ?? 'text-neutral-600'">
+            <span class="inline-flex max-w-full items-center gap-1.5 text-sm font-medium" [ngClass]="priorityStyles[ticket.priority.id] ?? defaultPriorityStyle">
               <span class="h-2 w-2 shrink-0 rounded-full bg-current" aria-hidden="true"></span>
               <span class="truncate">{{ ticket.priority.name || 'Não informada' }}</span>
             </span>
