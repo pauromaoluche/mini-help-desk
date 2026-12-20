@@ -1,0 +1,74 @@
+<app-container>
+  <div class="space-y-5">
+    <div>
+      <p class="mb-5 text-xs text-muted">
+        Workspace <span class="mx-2 text-neutral-300">/</span> Tickets <span class="mx-2 text-neutral-300">/</span> <span class="font-medium text-body">Criar ticket</span>
+      </p>
+      <h1 class="text-xl font-semibold">Criar ticket</h1>
+      <p class="mt-1 text-sm text-muted">Preencha as informações abaixo para abrir um novo ticket.</p>
+    </div>
+
+    <section class="overflow-hidden rounded-xl border border-border bg-surface">
+      <div class="border-b border-border px-5 py-4">
+        <h2 class="font-semibold">Informações do ticket</h2>
+        <p class="mt-1 text-xs text-muted">Descreva a solicitação e informe os detalhes do atendimento.</p>
+      </div>
+
+      <form (submit)="$event.preventDefault()">
+        <div class="space-y-5 p-5">
+          <div>
+            <label for="title" class="font-medium">Título</label>
+            <input
+              id="title"
+              name="title"
+              type="text"
+              placeholder="Digite o título do ticket"
+              class="mt-1 w-full rounded-md border border-border bg-neutral-50 px-3 py-2 focus:border-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/30"
+            />
+          </div>
+
+          <div>
+            <label for="description" class="font-medium">Descrição</label>
+            <textarea
+              id="description"
+              name="description"
+              rows="4"
+              placeholder="Descreva sua solicitação com mais detalhes"
+              class="mt-1 w-full rounded-md border border-border bg-neutral-50 px-3 py-2 focus:border-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/30"
+            ></textarea>
+          </div>
+
+          <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+            <div>
+              <label for="category" class="font-medium">Categoria</label>
+              <select id="category" name="category" class="mt-1 w-full rounded-md border border-border bg-neutral-50 px-2 py-1.5 focus:border-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/30">
+                <option value="" selected></option>
+              </select>
+            </div>
+            <div>
+              <label for="priority" class="font-medium">Prioridade</label>
+              <select id="priority" name="priority" class="mt-1 w-full rounded-md border border-border bg-neutral-50 px-2 py-1.5 focus:border-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/30">
+                <option value="" selected></option>
+              </select>
+            </div>
+            <div>
+              <label for="sector" class="font-medium">Setor</label>
+              <select id="sector" name="sector" class="mt-1 w-full rounded-md border border-border bg-neutral-50 px-2 py-1.5 focus:border-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/30">
+                <option value="" selected></option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 border-t border-border px-4 py-3">
+          <button type="reset" class="inline-flex h-9 cursor-pointer items-center justify-center gap-2 rounded-md border border-border bg-white px-3 text-sm font-medium text-body transition-colors hover:bg-neutral-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border focus-visible:ring-offset-2">
+            Limpar
+          </button>
+          <button type="submit" class="inline-flex h-9 cursor-pointer items-center justify-center gap-2 rounded-md border border-transparent bg-primary px-3 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+            Criar ticket
+          </button>
+        </div>
+      </form>
+    </section>
+  </div>
+</app-container>
