@@ -1,31 +1,33 @@
-import { DatePipe } from '@angular/common';
 import { Component, signal } from '@angular/core';
-import { PageHeader } from '../../components/page-header/page-header';
-import { finalize } from 'rxjs';
-import { TicketFilter } from '../../models/response/ticket-filter';
 import { TicketFiltersResponse } from '../../models/response/ticket-filters-response';
-import { EnumFilterOptionResponse } from '../../models/response/enum-filter-option-response';
-import { Resume } from '../../components/resume/resume';
-import { TicketService } from '../../services/ticket-service';
 import { Container } from '../../components/container/container';
-import { TicketsTable } from '../../components/tickets/tickets-table/tickets-table';
+import { TicketFilter } from '../../models/response/ticket-filter';
 import { TicketSummaryResponse } from '../../models/response/ticket-summary-response';
+import { TicketService } from '../../services/ticket-service';
+import { RouterLink } from '@angular/router';
 import { MyTicketsResumeResponse } from '../../models/response/my-tickets-resume-response';
-import { Modal } from '../../components/modal/modal';
+import { NgClass, DatePipe } from '@angular/common';
+import { TransferTicket } from '../../components/transfer-ticket/transfer-ticket';
+import { DEFAULT_TICKET_PRIORITY_STYLE, DEFAULT_TICKET_STATUS_STYLE, TICKET_PRIORITY_STYLES, TICKET_STATUS_STYLES } from '../../components/tickets/ticket-styles';
+import { PageHeader } from '../../components/page-header/page-header';
 
 @Component({
+  imports: [Container, RouterLink, NgClass, TransferTicket, DatePipe, PageHeader],
   selector: 'app-dashboard',
-  imports: [Container, TicketsTable, Resume, Modal, DatePipe, PageHeader],
   templateUrl: './dashboard.html',
 })
 export class Dashboard {
-  readonly filters = signal<TicketFiltersResponse | null>(null);
+  readonly selectedTicket = signal<TicketSummaryResponse | null>(null);
   readonly tickets = signal<TicketSummaryResponse[]>([]);
-
+  readonly filters = signal<TicketFiltersResponse | null>(null);
   readonly resume = signal<MyTicketsResumeResponse | null>(null);
 
-  readonly loadingTickets = signal(false);
-  readonly selectedTicket = signal<TicketSummaryResponse | null>(null);
+  readonly statusSelected = signal<string | number>('all');
+
+  readonly statusStyles = TICKET_STATUS_STYLES;
+  readonly priorityStyles = TICKET_PRIORITY_STYLES;
+  readonly defaultStatusStyle = DEFAULT_TICKET_STATUS_STYLE;
+  readonly defaultPriorityStyle = DEFAULT_TICKET_PRIORITY_STYLE;
 
   constructor(private ticketService: TicketService) {}
 
@@ -53,29 +55,30 @@ export class Dashboard {
     });
   }
 
-  searchTickets(filters: TicketFilter = { assigned: 'empty', mySectors: true }): void {
-    if (this.loadingTickets()) return;
-
-    this.loadingTickets.set(true);
-
-    this.ticketService
-      .getTickets(filters)
-      .pipe(finalize(() => this.loadingTickets.set(false)))
-      .subscribe({
-        next: (tickets) => {
-          console.log('Chamados recebidos:', tickets);
-          this.tickets.set(tickets);
-        },
-        error: (error) => console.error('Erro ao buscar chamados:', error),
-      });
+  searchTickets(filters: TicketFilter = {}): void {
+    this.ticketService.getMyTickets(filters).subscribe({
+      next: (tickets) => {
+        this.tickets.set(tickets);
+        console.log('Chamados recebidos:', tickets);
+      },
+      error: (error) => console.error('Erro ao buscar chamados:', error),
+    });
   }
 
-  filterName(options: EnumFilterOptionResponse[] | null | undefined, value: number): string | number {
-    return options?.find((option) => option.value === value)?.name ?? value;
+  progressValue(progress: number | null | undefined): number {
+    return Math.min(100, Math.max(0, progress ?? 0));
   }
 
-  previewTicket(ticket: TicketSummaryResponse, modal: Modal): void {
-    this.selectedTicket.set(ticket);
-    modal.open();
+  dateTime(date: Date | string): string {
+    return date instanceof Date ? date.toISOString() : date;
+  }
+
+  setStatus(status: string | number): void {
+    this.statusSelected.set(status);
+    if (status === 'all') {
+      this.searchTickets();
+    } else {
+      this.searchTickets({ status: Number(status) });
+    }
   }
 }

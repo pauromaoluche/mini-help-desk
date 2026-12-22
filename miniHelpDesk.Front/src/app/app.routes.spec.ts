@@ -4,8 +4,8 @@ import { By } from '@angular/platform-browser';
 import { provideRouter, RouterOutlet } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from './app.routes';
-import { TicketCreate } from './pages/ticket/ticket-create/ticket-create';
-import { TicketEdit } from './pages/ticket/ticket-edit/ticket-edit';
+import { TicketCreate } from './pages/tickets/ticket-create/ticket-create';
+import { TicketEdit } from './pages/tickets/ticket-edit/ticket-edit';
 
 @Component({ imports: [RouterOutlet], template: '<router-outlet />' })
 class TestLayout {}

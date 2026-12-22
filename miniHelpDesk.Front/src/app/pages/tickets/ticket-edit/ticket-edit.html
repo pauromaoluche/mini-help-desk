@@ -1,14 +1,14 @@
 @if (ticket()) {
   <app-container>
     <div class="space-y-5">
-      <app-page-header title="Detalhes do ticket" subtitle="Acompanhe e atualize as informações do atendimento." [breadcrumb]="[{ label: 'Meus tickets', url: '/ticket/my-tickets' }]" />
-      <div>
-        <p class="mb-5 text-xs text-muted">
-          Workspace <span class="mx-2 text-neutral-300">/</span> Tickets <span class="mx-2 text-neutral-300">/</span> <span class="font-medium text-body">Detalhes</span>
-        </p>
-        <h1 class="text-xl font-semibold">Detalhes do ticket</h1>
-        <p class="mt-1 text-sm text-muted">Acompanhe e atualize as informações do atendimento.</p>
-      </div>
+      <app-page-header
+        title="Detalhes do ticket"
+        subtitle="Acompanhe e atualize as informações do atendimento."
+        [breadcrumb]="[
+          { label: 'Tickets', url: '/tickets' },
+          { label: 'Detalhes', url: '/' },
+        ]"
+      />
       <div class="grid gap-4 lg:grid-cols-7">
         <section class="rounded-xl border border-border bg-surface p-5 lg:col-span-5">
           <div class="flex flex-wrap items-start justify-between gap-3">

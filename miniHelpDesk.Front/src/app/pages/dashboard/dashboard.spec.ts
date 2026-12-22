@@ -1,131 +1,110 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { By } from '@angular/platform-browser';
-import { Subject } from 'rxjs';
-import { Dashboard } from './dashboard';
-import { Modal } from '../../components/modal/modal';
-import { TicketService } from '../../services/ticket-service';
+import { provideRouter } from '@angular/router';
+import { of, Subject } from 'rxjs';
 import { TicketSummaryResponse } from '../../models/response/ticket-summary-response';
-import { MyTicketsResumeResponse } from '../../models/response/my-tickets-resume-response';
-import { TicketFiltersResponse } from '../../models/response/ticket-filters-response';
+import { SectorService } from '../../services/sector-service';
+import { TicketService } from '../../services/ticket-service';
+import { UserService } from '../../services/user-service';
+import { MyTickets } from './dashboard';
 
-describe('Dashboard', () => {
-  let component: Dashboard;
-  let fixture: ComponentFixture<Dashboard>;
-  let ticketsSubject: Subject<TicketSummaryResponse[]>;
-  let filtersSubject: Subject<TicketFiltersResponse>;
-  let getTickets: ReturnType<typeof vi.fn>;
+describe('MyTickets', () => {
+  let component: MyTickets;
+  let fixture: ComponentFixture<MyTickets>;
+  let tickets: Subject<TicketSummaryResponse[]>;
 
   beforeEach(async () => {
-    ticketsSubject = new Subject<TicketSummaryResponse[]>();
-    filtersSubject = new Subject<TicketFiltersResponse>();
-    getTickets = vi.fn(() => ticketsSubject.asObservable());
+    tickets = new Subject<TicketSummaryResponse[]>();
 
     await TestBed.configureTestingModule({
-      imports: [Dashboard],
+      imports: [MyTickets],
       providers: [
+        provideRouter([]),
         {
           provide: TicketService,
           useValue: {
-            getTickets,
-            getTicketsFilters: () => filtersSubject.asObservable(),
-            getMyTicketResume: () =>
-              new Subject<MyTicketsResumeResponse>().asObservable(),
+            getTicketsFilters: () => of({ statuses: [], priorities: [], categories: [] }),
+            getMyTickets: () => tickets,
+            getMyTicketResume: () => of(null),
           },
         },
+        { provide: SectorService, useValue: {} },
+        { provide: UserService, useValue: {} },
       ],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(Dashboard);
+    fixture = TestBed.createComponent(MyTickets);
     component = fixture.componentInstance;
     fixture.detectChanges();
     await fixture.whenStable();
   });
 
+  function ticket(overrides: Partial<TicketSummaryResponse> = {}): TicketSummaryResponse {
+    return {
+      id: 42,
+      title: 'Problema na impressora',
+      description: '',
+      category: { id: 0, name: 'Hardware' },
+      status: { id: 3, name: 'Em Progresso' },
+      priority: { id: 3, name: 'Crítica' },
+      sector: { id: 1, name: 'Support' },
+      createdById: 1,
+      createdBy: null,
+      createdAt: new Date('2026-01-01T10:00:00Z'),
+      updatedAt: new Date('2026-01-02T12:30:00Z'),
+      progress: 65,
+      ...overrides,
+    };
+  }
+
   it('should create', () => {
     expect(component).toBeTruthy();
   });
 
-  it('requests unassigned tickets on initial load', () => {
-    expect(getTickets).toHaveBeenNthCalledWith(1, { assigned: 'empty' });
+  it('shows the ticket details and reflects the real priority and progress', () => {
+    tickets.next([ticket()]);
+    fixture.detectChanges();
+
+    const element: HTMLElement = fixture.nativeElement;
+    const row = element.querySelector('li')!;
+    expect(row.textContent).toContain('Problema na impressora');
+    expect(row.textContent).toContain('#42');
+    expect(row.textContent).toContain('Em Progresso');
+    expect(row.textContent).toContain('Crítica');
+    expect(row.textContent).not.toContain('Média');
+    expect(row.querySelector('time')?.dateTime).toBe('2026-01-02T12:30:00.000Z');
+    expect(row.querySelector('time')?.textContent).toMatch(/\d{2}\/\d{2}\/\d{4}, \d{2}:\d{2}/);
+
+    const progress = row.querySelector('[role="progressbar"]') as HTMLElement;
+    expect(progress.getAttribute('aria-valuenow')).toBe('65');
+    expect(progress.firstElementChild?.getAttribute('style')).toContain('width: 65%');
+    expect(row.textContent).toContain('65%');
+    expect(row.querySelector('a')?.getAttribute('href')).toBe('/ticket/42');
+    expect(row.querySelector('button')?.textContent).toContain('Transferir');
+    expect(row.querySelectorAll('a')[1].textContent).toContain('Atualizar');
   });
 
-  it('renders tickets when the API response arrives', async () => {
-    ticketsSubject.next([
-      {
-        id: 1,
-        title: 'Printer',
-        description: 'Not printing',
-        category: 0,
-        status: 0,
-        priority: 2,
-        sectorId: 1,
-        createdAt: '2026-01-01T00:00:00Z',
-      },
+  it('renders different priority and status styles and handles missing update and progress', () => {
+    tickets.next([
+      ticket({ id: 1, priority: { id: 0, name: 'Baixa' }, status: { id: 2, name: 'Pausada' }, updatedAt: null, progress: null }),
+      ticket({ id: 2, priority: { id: 2, name: 'Alta' }, status: { id: 5, name: 'Fechada' }, progress: 100 }),
     ]);
-
-    await fixture.whenStable();
-
-    const rows: NodeListOf<HTMLTableRowElement> = fixture.nativeElement.querySelectorAll('tbody tr');
-    expect(rows.length).toBe(1);
-    expect(rows[0].textContent).toContain('Printer');
-  });
-
-  it('updates preview labels when filters arrive and falls back for unknown IDs', () => {
-    const ticket: TicketSummaryResponse = {
-      id: 1,
-      title: 'Printer',
-      description: 'Not printing',
-      category: 4,
-      status: 2,
-      priority: 3,
-      sectorId: 1,
-      createdAt: '2026-01-01T00:00:00Z',
-    };
-    const modal: Modal = fixture.debugElement.query(By.directive(Modal)).componentInstance;
-    component.previewTicket(ticket, modal);
     fixture.detectChanges();
 
-    let fields: NodeListOf<HTMLElement> = fixture.nativeElement.querySelectorAll('dl dd');
-    expect(fields[0].textContent?.trim()).toBe('2');
-    expect(fields[1].textContent?.trim()).toBe('3');
-    expect(fields[2].textContent?.trim()).toBe('4');
-
-    filtersSubject.next({
-      statuses: [{ id: 2, name: 'Pausado' }],
-      priorities: [{ id: 3, name: 'Alta' }],
-      categories: [],
-    });
-    fixture.detectChanges();
-
-    fields = fixture.nativeElement.querySelectorAll('dl dd');
-    expect(fields[0].textContent?.trim()).toBe('Pausado');
-    expect(fields[1].textContent?.trim()).toBe('Alta');
-    expect(fields[2].textContent?.trim()).toBe('4');
-    expect(fixture.nativeElement.querySelector('h3 + span').textContent.trim()).toBe('Pausado');
-  });
-
-  it('requests tickets with the selected filters when the form is submitted', async () => {
-    const statusSelect: HTMLSelectElement =
-      fixture.nativeElement.querySelector('select[name="status"]');
-    const prioritySelect: HTMLSelectElement =
-      fixture.nativeElement.querySelector('select[name="priority"]');
-
-    statusSelect.selectedIndex = 4;
-    statusSelect.dispatchEvent(new Event('change'));
-    prioritySelect.selectedIndex = 3;
-    prioritySelect.dispatchEvent(new Event('change'));
-    fixture.detectChanges();
-
-    ticketsSubject.complete();
-    const form: HTMLFormElement = fixture.nativeElement.querySelector('form');
-    form.dispatchEvent(new Event('submit'));
-
-    expect(getTickets).toHaveBeenCalledTimes(2);
-    expect(getTickets).toHaveBeenLastCalledWith({
-      status: 3,
-      priority: 2,
-      category: null,
-      assigned: 'empty',
-    });
+    const element: HTMLElement = fixture.nativeElement;
+    const rows = element.querySelectorAll('li');
+    expect(rows[0].textContent).toContain('Criado em');
+    expect(rows[0].querySelector('time')?.dateTime).toBe('2026-01-01T10:00:00.000Z');
+    expect(rows[0].textContent).toContain('Baixa');
+    expect(rows[0].textContent).toContain('Pausada');
+    expect(rows[0].querySelector('.text-neutral-600')).not.toBeNull();
+    expect(rows[0].querySelector('.text-amber-800')).not.toBeNull();
+    expect(rows[0].querySelector('[role="progressbar"]')?.getAttribute('aria-valuenow')).toBe('0');
+    expect(rows[0].querySelector('[role="progressbar"]')?.firstElementChild?.getAttribute('style')).toContain('width: 0%');
+    expect(rows[1].textContent).toContain('Alta');
+    expect(rows[1].textContent).toContain('Fechada');
+    expect(rows[1].querySelector('.text-orange-700')).not.toBeNull();
+    expect(rows[1].querySelector('.text-neutral-700')).not.toBeNull();
+    expect(rows[1].querySelector('[role="progressbar"]')?.getAttribute('aria-valuenow')).toBe('100');
+    expect(rows[1].querySelector('[role="progressbar"]')?.firstElementChild?.getAttribute('style')).toContain('width: 100%');
   });
 });

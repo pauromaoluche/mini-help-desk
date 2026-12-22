@@ -1,89 +1,136 @@
 <app-container>
-  <div class="flex flex-col gap-5">
-    <app-page-header
-      title="Dashboard"
-      subtitle="Acompanhe os tickets e o andamento dos atendimentos."
-      [breadcrumb]="[
-        { label: 'Dashboard', url: '/' },
-      ]"
-    />
-    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      <app-resume label="Backlog" [value]="resume()?.backlog.qtd ?? 0" color="text-backlog" />
-      <app-resume label="Em andamento" [value]="resume()?.inProgress.qtd ?? 0" color="text-in-progress" />
-      <app-resume label="Pausados" [value]="resume()?.paused.qtd ?? 0" color="text-paused" />
-      <app-resume label="Resolvidos" [value]="resume()?.resolved.qtd ?? 0" color="text-resolved" />
+  <app-page-header
+    title="Meus tickets"
+    subtitle="Acompanhe os chamados atribuídos a você e os que você abriu."
+    [breadcrumb]="[
+      { label: 'Dashboard', url: '/' }]" />
+
+  <section class="overflow-hidden rounded-xl border border-border bg-surface">
+    <div class="flex overflow-x-auto border-b border-border px-2">
+      <button
+        (click)="setStatus('all')"
+        [ngClass]="statusSelected() == 'all' ? 'border-b-2 border-primary text-muted-dark' : 'text-muted'"
+        class="flex shrink-0 items-center gap-2 px-3 py-2.5 font-medium"
+      >
+        Todos <span class="rounded-full bg-gh-border/60 px-2 text-xs">{{ resume()?.total ?? 0 }}</span>
+      </button>
+      <button
+        (click)="setStatus(resume()?.backlog.value ?? 'all')"
+        [ngClass]="statusSelected() == (resume()?.backlog.value ?? 'all') ? 'border-b-2 border-primary text-muted-dark' : 'text-muted'"
+        class="flex shrink-0 items-center gap-2 px-3 py-2.5 font-medium text-muted hover"
+      >
+        Backlog <span class="rounded-full bg-gh-border/60 px-2 text-xs">{{ resume()?.backlog.qtd ?? 0 }}</span>
+      </button>
+      <button
+        (click)="setStatus(resume()?.inProgress.value ?? 'all')"
+        [ngClass]="statusSelected() == (resume()?.inProgress.value ?? 'all') ? 'border-b-2 border-primary text-muted-dark' : 'text-muted'"
+        class="flex shrink-0 items-center gap-2 px-3 py-2.5 font-medium text-muted hover"
+      >
+        Em progresso <span class="rounded-full bg-gh-border/60 px-2 text-xs">{{ resume()?.inProgress.qtd ?? 0 }}</span>
+      </button>
+      <button
+        (click)="setStatus(resume()?.paused.value ?? 'all')"
+        [ngClass]="statusSelected() == (resume()?.paused.value ?? 'all') ? 'border-b-2 border-primary text-muted-dark' : 'text-muted'"
+        class="flex shrink-0 items-center gap-2 px-3 py-2.5 font-medium text-muted hover"
+      >
+        Pausados <span class="rounded-full bg-gh-border/60 px-2 text-xs">{{ resume()?.paused.qtd ?? 0 }}</span>
+      </button>
+      <button
+        (click)="setStatus(resume()?.resolved.value ?? 'all')"
+        [ngClass]="statusSelected() == (resume()?.resolved.value ?? 'all') ? 'border-b-2 border-primary text-muted-dark' : 'text-muted'"
+        class="flex shrink-0 items-center gap-2 px-3 py-2.5 font-medium text-muted hover"
+      >
+        Resolvidos <span class="rounded-full bg-gh-border/60 px-2 text-xs">{{ resume()?.resolved.qtd ?? 0 }}</span>
+      </button>
+      <button
+        (click)="setStatus(resume()?.closed.value ?? 'all')"
+        [ngClass]="statusSelected() == (resume()?.closed.value ?? 'all') ? 'border-b-2 border-primary text-muted-dark' : 'text-muted'"
+        class="flex shrink-0 items-center gap-2 px-3 py-2.5 font-medium text-muted hover"
+      >
+        Fechados <span class="rounded-full bg-gh-border/60 px-2 text-xs">{{ resume()?.closed.qtd ?? 0 }}</span>
+      </button>
     </div>
-    <app-tickets-table [tickets]="tickets()" [loading]="loadingTickets()" [filters]="filters()" (search)="searchTickets($event)" (preview)="previewTicket($event, previewModal)" />
-  </div>
+
+    <div class="grid gap-2 border-b border-border p-3 sm:grid-cols-3">
+      <input
+        id="fSearch"
+        type="search"
+        placeholder="Buscar por título ou #"
+        class="rounded-md border border-border px-3 py-1.5 focus:border-gh-blue focus:outline-none focus:ring-2 focus:ring-gh-blue/30"
+      />
+      <select id="fPrio" class="rounded-md border border-border bg-gh-subtle px-2 py-1.5 focus:border-gh-blue focus:outline-none focus:ring-2 focus:ring-gh-blue/30">
+        <option value="">Prioridade: todas</option>
+        <option>Alta</option>
+        <option>Média</option>
+        <option>Baixa</option>
+      </select>
+      <select id="fSort" class="rounded-md border border-border bg-gh-subtle px-2 py-1.5 focus:border-gh-blue focus:outline-none focus:ring-2 focus:ring-gh-blue/30">
+        <option value="updated">Ordenar: mais recentes</option>
+        <option value="prio">Ordenar: maior prioridade</option>
+        <option value="progress">Ordenar: menor progresso</option>
+      </select>
+    </div>
+
+    <ul id="list" class="divide-y divide-border">
+      @for (ticket of tickets(); track ticket.id) {
+        <li class="grid gap-x-4 gap-y-4 px-4 py-4 sm:grid-cols-2 lg:grid-cols-12 lg:items-center">
+          <div class="min-w-0 sm:col-span-2 lg:col-span-4">
+            <a
+              [routerLink]="['/ticket', ticket.id]"
+              class="block truncate font-semibold text-body hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-primary"
+              [attr.title]="ticket.title"
+              >{{ ticket.title }}</a
+            >
+            <div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
+              <span class="font-medium">#{{ ticket.id }}</span>
+              <span>
+                @if (ticket.updatedAt) {
+                  Atualizado em <time [attr.datetime]="dateTime(ticket.updatedAt)">{{ ticket.updatedAt | date: 'dd/MM/yyyy, HH:mm' }}</time>
+                } @else {
+                  Criado em <time [attr.datetime]="dateTime(ticket.createdAt)">{{ ticket.createdAt | date: 'dd/MM/yyyy, HH:mm' }}</time>
+                }
+              </span>
+            </div>
+          </div>
+          <div class="min-w-0 lg:col-span-2">
+            <span class="mb-1 block text-xs text-muted">Status</span>
+            <span class="inline-flex max-w-full items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs font-medium" [ngClass]="statusStyles[ticket.status.id] ?? defaultStatusStyle">
+              <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-current" aria-hidden="true"></span>
+              <span class="truncate">{{ ticket.status.name || 'Não informado' }}</span>
+            </span>
+          </div>
+          <div class="min-w-0 lg:col-span-2">
+            <span class="mb-1 block text-xs text-muted">Prioridade</span>
+            <span class="inline-flex max-w-full items-center gap-1.5 text-sm font-medium" [ngClass]="priorityStyles[ticket.priority.id] ?? defaultPriorityStyle">
+              <span class="h-2 w-2 shrink-0 rounded-full bg-current" aria-hidden="true"></span>
+              <span class="truncate">{{ ticket.priority.name || 'Não informada' }}</span>
+            </span>
+          </div>
+          <div class="min-w-0 sm:col-span-2 lg:col-span-2">
+            <div class="mb-1 flex items-center justify-between gap-2 text-xs">
+              <span class="text-muted">Progresso</span>
+              <span class="font-medium text-muted-dark">{{ progressValue(ticket.progress) }}%</span>
+            </div>
+            <div
+              role="progressbar"
+              aria-label="Progresso"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              [attr.aria-valuenow]="progressValue(ticket.progress)"
+              class="h-2 overflow-hidden rounded-full bg-neutral-200"
+            >
+              <div class="h-full rounded-full bg-primary transition-[width]" [style.width.%]="progressValue(ticket.progress)"></div>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2 sm:col-span-2 lg:col-span-2 lg:justify-end">
+            <button type="button" (click)="transferModal.open(ticket)" class="rounded-md border border-border bg-neutral-50 px-3 py-1 text-xs font-medium hover:bg-white">Transferir</button>
+            <a [routerLink]="['/ticket', ticket.id]" class="rounded-md border border-primary bg-primary px-3 py-1 text-xs font-medium text-primary-foreground hover:bg-primary/80">Atualizar</a>
+          </div>
+        </li>
+      }
+    </ul>
+    <div id="empty" class="hidden px-4 py-12 text-center text-muted">Nenhum ticket encontrado com esses filtros.</div>
+  </section>
 </app-container>
 
-<app-modal #previewModal [title]="'Ticket #' + (selectedTicket()?.id ?? '')">
-  @if (selectedTicket(); as ticket) {
-    <div>
-      <div class="border-b border-border pb-3">
-        <div class="flex flex-wrap items-start justify-between gap-4">
-          <h3 class="font-semibold">{{ ticket.title }}</h3>
-          <span class="rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
-            {{ filterName(filters()?.statuses, ticket.status.id) }}
-          </span>
-        </div>
-      </div>
-
-      <dl class="grid gap-x-8 gap-y-5 py-5 sm:grid-cols-2">
-        <div>
-          <dt class="text-xs font-medium tracking-wide text-muted">Status</dt>
-          <dd class="mt-1 text-sm font-medium">{{ filterName(filters()?.statuses, ticket.status.id) }}</dd>
-        </div>
-        <div>
-          <dt class="text-xs font-medium tracking-wide text-muted">Prioridade</dt>
-          <dd class="mt-1 text-sm font-medium">{{ filterName(filters()?.priorities, ticket.priority.id) }}</dd>
-        </div>
-        <div>
-          <dt class="text-xs font-medium tracking-wide text-muted">Categoria</dt>
-          <dd class="mt-1 text-sm font-medium">{{ filterName(filters()?.categories, ticket.category.id) }}</dd>
-        </div>
-        <div>
-          <dt class="text-xs font-medium tracking-wide text-muted">Setor</dt>
-          <dd class="mt-1 text-sm font-medium">{{ ticket.sector.name }}</dd>
-        </div>
-        <div>
-          <dt class="text-xs font-medium tracking-wide text-muted">Criador</dt>
-          <dd class="mt-1 text-sm font-medium">
-            {{ ticket.createdBy?.name ?? 'Desconhecido' }}
-          </dd>
-        </div>
-        <div>
-          <dt class="text-xs font-medium tracking-wide text-muted">Progresso</dt>
-          <dd class="mt-1 text-sm font-medium">{{ ticket.progress ?? 0 }}%</dd>
-        </div>
-        <div>
-          <dt class="text-xs font-medium tracking-wide text-muted">Aberta em</dt>
-          <dd class="mt-1 text-sm font-medium">
-            {{ ticket.createdAt | date: 'dd/MM/yyyy HH:mm' }}
-          </dd>
-        </div>
-        <div>
-          <dt class="text-xs font-medium tracking-wide text-muted">Última atualização</dt>
-          <dd class="mt-1 text-sm font-medium">
-            {{ ticket.updatedAt ? (ticket.updatedAt | date: 'dd/MM/yyyy HH:mm') : 'Sem atualização' }}
-          </dd>
-        </div>
-      </dl>
-
-      <div class="py-5">
-        <p class="text-xs font-medium uppercase tracking-wide">Descrição da solicitação</p>
-        <p class="mt-2 whitespace-pre-wrap text-sm leading-6">{{ ticket.description }}</p>
-      </div>
-
-      <footer class="flex justify-end border-t border-border px-6 py-4">
-        <button
-          type="button"
-          class="rounded-md border border-border bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
-          (click)="previewModal.close()"
-        >
-          Fechar
-        </button>
-      </footer>
-    </div>
-  }
-</app-modal>
+<app-transfer-ticket #transferModal (transferred)="searchTickets()" />
