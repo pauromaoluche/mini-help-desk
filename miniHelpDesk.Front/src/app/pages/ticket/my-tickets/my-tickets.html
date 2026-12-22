@@ -1,5 +1,10 @@
 <app-container>
-  <app-page-header title="Meus tickets" subtitle="Acompanhe os chamados atribuídos a você e os que você abriu." [breadcrumb]="[{ label: 'Meus tickets', url: '/ticket/my-tickets' }]" />
+  <app-page-header
+    title="Meus tickets"
+    subtitle="Acompanhe os chamados atribuídos a você e os que você abriu."
+    [breadcrumb]="[
+      { label: 'Tickets', url: '/ticket/my-tickets' },
+      { label: 'Meus tickets', url: '/ticket/my-tickets' }]" />
 
   <section class="mt-5 overflow-hidden rounded-xl border border-border bg-surface">
     <div class="flex overflow-x-auto border-b border-border px-2">
