@@ -1,5 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { Component, signal } from '@angular/core';
+import { PageHeader } from '../../components/page-header/page-header';
 import { finalize } from 'rxjs';
 import { TicketFilter } from '../../models/response/ticket-filter';
 import { TicketFiltersResponse } from '../../models/response/ticket-filters-response';
@@ -14,7 +15,7 @@ import { Modal } from '../../components/modal/modal';
 
 @Component({
   selector: 'app-dashboard',
-  imports: [Container, TicketsTable, Resume, Modal, DatePipe],
+  imports: [Container, TicketsTable, Resume, Modal, DatePipe, PageHeader],
   templateUrl: './dashboard.html',
 })
 export class Dashboard {

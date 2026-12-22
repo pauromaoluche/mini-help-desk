@@ -1,5 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { NotFound } from '../../../components/not-found/not-found';
+import { PageHeader } from '../../../components/page-header/page-header';
 import { TicketService } from '../../../services/ticket-service';
 import { ActivatedRoute } from '@angular/router';
 import { Container } from '../../../components/container/container';
@@ -17,7 +18,7 @@ import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 
 @Component({
-  imports: [Container, Modal, Button, TransferTicketComponent, Select, SelectOption, FormsModule, DatePipe, NotFound],
+  imports: [Container, Modal, Button, TransferTicketComponent, Select, SelectOption, FormsModule, DatePipe, NotFound, PageHeader],
   selector: 'app-ticket-edit',
   templateUrl: './ticket-edit.html',
 })

@@ -1,16 +1,5 @@
 <app-container>
-  <p class="mb-5 text-xs text-muted">Workspace <span class="mx-2 text-neutral-300">/</span> <span class="font-medium text-body">Meus tickets</span></p>
-  <div class="flex flex-wrap items-end justify-between gap-3">
-    <div>
-      <h1 class="text-xl font-semibold">Meus tickets</h1>
-      <p class="mt-1 text-sm text-muted">Acompanhe os chamados atribuídos a você e os que você abriu.</p>
-    </div>
-
-    <div class="inline-flex overflow-hidden rounded-md border border-border bg-white" role="group" aria-label="Visão">
-      <button data-view="assigned" class="view px-3 py-1.5 font-medium">Atribuídos a mim</button>
-      <button data-view="created" class="view border-l border-border px-3 py-1.5 font-medium">Criados por mim</button>
-    </div>
-  </div>
+  <app-page-header title="Meus tickets" subtitle="Acompanhe os chamados atribuídos a você e os que você abriu." [breadcrumb]="[{ label: 'Meus tickets', url: '/ticket/my-tickets' }]" />
 
   <section class="mt-5 overflow-hidden rounded-xl border border-border bg-surface">
     <div class="flex overflow-x-auto border-b border-border px-2">
@@ -82,7 +71,12 @@
       @for (ticket of tickets(); track ticket.id) {
         <li class="grid gap-x-4 gap-y-4 px-4 py-4 sm:grid-cols-2 lg:grid-cols-12 lg:items-center">
           <div class="min-w-0 sm:col-span-2 lg:col-span-4">
-            <a [routerLink]="['/ticket', ticket.id]" class="block truncate font-semibold text-body hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-primary" [attr.title]="ticket.title">{{ ticket.title }}</a>
+            <a
+              [routerLink]="['/ticket', ticket.id]"
+              class="block truncate font-semibold text-body hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-primary"
+              [attr.title]="ticket.title"
+              >{{ ticket.title }}</a
+            >
             <div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
               <span class="font-medium">#{{ ticket.id }}</span>
               <span>

@@ -1,0 +1,20 @@
+<div>
+  @if (breadcrumb.length) {
+    <nav aria-label="Breadcrumb" class="mb-5 flex items-center text-xs text-muted">
+      <a [href]="'/'">Workspace</a>
+      <span aria-hidden="true" class="mx-2 text-neutral-300">/</span>
+      @for (item of breadcrumb; track $index; let last = $last) {
+        @if (!$first) {
+          <span aria-hidden="true" class="mx-2 text-neutral-300">/</span>
+        }
+        @if (last) {
+          <span aria-current="page" class="font-medium text-body">{{ item.label }}</span>
+        } @else {
+          <a [href]="item.url">{{ item.label }}</a>
+        }
+      }
+    </nav>
+  }
+  <h1 class="text-xl font-semibold">{{ title }}</h1>
+  <p class="text-sm text-muted mt-2">{{ subtitle }}</p>
+</div>

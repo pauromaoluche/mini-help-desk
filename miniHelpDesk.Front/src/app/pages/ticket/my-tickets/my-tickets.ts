@@ -9,9 +9,10 @@ import { MyTicketsResumeResponse } from '../../../models/response/my-tickets-res
 import { NgClass, DatePipe } from '@angular/common';
 import { TransferTicket } from '../../../components/transfer-ticket/transfer-ticket';
 import { DEFAULT_TICKET_PRIORITY_STYLE, DEFAULT_TICKET_STATUS_STYLE, TICKET_PRIORITY_STYLES, TICKET_STATUS_STYLES } from '../../../components/tickets/ticket-styles';
+import { PageHeader } from '../../../components/page-header/page-header';
 
 @Component({
-  imports: [Container, RouterLink, NgClass, TransferTicket, DatePipe],
+  imports: [Container, RouterLink, NgClass, TransferTicket, DatePipe, PageHeader],
   selector: 'app-my-tickets',
   templateUrl: './my-tickets.html',
 })
