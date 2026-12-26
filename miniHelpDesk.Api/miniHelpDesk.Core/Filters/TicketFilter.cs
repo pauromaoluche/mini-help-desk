@@ -4,6 +4,7 @@ namespace miniHelpDesk.Core.Filters
 {
     public class TicketFilter
     {
+        public string? Title { get; set; }
         public TicketStatusEnum? Status { get; set; }
 
         public TicketCategoryEnum? Category { get; set; }

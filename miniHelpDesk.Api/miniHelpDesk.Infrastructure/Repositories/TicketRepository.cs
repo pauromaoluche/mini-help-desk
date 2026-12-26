@@ -98,6 +98,14 @@ namespace miniHelpDesk.Infrastructure.Repositories
                 query = query.Where(t => t.AssignedToId == userId);
             }
 
+            if (!string.IsNullOrWhiteSpace(filters?.Title))
+            {
+                var search = filters.Title.Trim();
+                var idText = search.StartsWith('#') ? search[1..] : search;
+                var hasId = int.TryParse(idText, out var ticketId) && ticketId > 0;
+                query = query.Where(t => t.Title.Contains(search) || (hasId && t.Id == ticketId));
+            }
+
             return await query.ToListAsync();
         }
 

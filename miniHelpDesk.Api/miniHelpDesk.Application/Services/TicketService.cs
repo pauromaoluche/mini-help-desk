@@ -92,6 +92,7 @@ namespace miniHelpDesk.Application.Services
 
             var ticketFilter = new TicketFilter
             {
+                Title = filters.Title,
                 Status = filters.Status,
                 Category = filters.Category,
                 Priority = filters.Priority,
