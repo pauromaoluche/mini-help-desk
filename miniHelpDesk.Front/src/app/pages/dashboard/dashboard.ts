@@ -25,6 +25,8 @@ export class Dashboard {
   readonly filters = signal<TicketFiltersResponse | null>(null);
   readonly resume = signal<MyTicketsResumeResponse | null>(null);
 
+  readonly createdByMe = signal<boolean>(false);
+  readonly ticketView = signal<'assigned' | 'created'>('assigned');
   readonly statusSelected = signal<string | number>('all');
   priority = '';
   sort = 'updated';
@@ -49,19 +51,12 @@ export class Dashboard {
 
     this.searchTickets();
 
-    this.ticketService.getMyTicketResume().subscribe({
-      next: (resume) => {
-        console.log('Resumo de chamados recebidos:', resume);
-        this.resume.set(resume);
-      },
-      error: (error) => {
-        console.error('Erro ao buscar resumo de chamados:', error);
-      },
-    });
+    this.getResume(this.createdByMe());
   }
 
   searchTickets(filters: TicketFilter = {}): void {
-    this.ticketService.getMyTickets(filters).subscribe({
+    const searchFilters = this.createdByMe() ? { createdByMe: true, ...filters } : filters;
+    this.ticketService.getMyTickets(searchFilters).subscribe({
       next: (tickets) => {
         this.tickets.set(tickets);
         console.log('Chamados recebidos:', tickets);
@@ -78,6 +73,12 @@ export class Dashboard {
     return date instanceof Date ? date.toISOString() : date;
   }
 
+  setCreatedByMe(createdByMe: boolean): void {
+    this.createdByMe.set(createdByMe);
+    this.searchTickets({ createdByMe: createdByMe });
+    this.getResume(createdByMe);
+  }
+
   setStatus(status: string | number): void {
     this.statusSelected.set(status);
     if (status === 'all') {
@@ -85,5 +86,17 @@ export class Dashboard {
     } else {
       this.searchTickets({ status: Number(status) });
     }
+  }
+
+  getResume(createdByMe: boolean) {
+    this.ticketService.getMyTicketResume(createdByMe).subscribe({
+      next: (resume) => {
+        console.log('Resumo de chamados recebidos:', resume);
+        this.resume.set(resume);
+      },
+      error: (error) => {
+        console.error('Erro ao buscar resumo de chamados:', error);
+      },
+    });
   }
 }

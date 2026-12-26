@@ -99,6 +99,32 @@ describe('TicketService', () => {
     expect(created?.message).toBe('Chamado criado com sucesso.');
   });
 
+  it('requests the selected ticket resume and unwraps its data', () => {
+    const resume = {
+      total: 1,
+      initialBacklog: { value: 0, name: 'Backlog', qtd: 1 },
+      backlog: { value: 1, name: 'Backlog do Usuário', qtd: 0 },
+      paused: { value: 2, name: 'Pausada', qtd: 0 },
+      inProgress: { value: 3, name: 'Em Progresso', qtd: 0 },
+      resolved: { value: 4, name: 'Resolvida', qtd: 0 },
+      closed: { value: 5, name: 'Fechada', qtd: 0 },
+    };
+    let createdTotal: number | undefined;
+    let assignedTotal: number | undefined;
+
+    service.getMyTicketResume(true).subscribe((response) => createdTotal = response.total);
+    service.getMyTicketResume().subscribe((response) => assignedTotal = response.total);
+
+    const createdRequest = httpTesting.expectOne((request) => request.url === `${API_BASE_URL}/tickets/me/resume` && request.params.get('CreatedByMe') === 'true');
+    expect(createdRequest.request.method).toBe('GET');
+    createdRequest.flush({ success: true, message: 'Resumo obtido.', data: resume });
+    const assignedRequest = httpTesting.expectOne((request) => request.url === `${API_BASE_URL}/tickets/me/resume` && request.params.get('CreatedByMe') === 'false');
+    assignedRequest.flush({ success: true, message: 'Resumo obtido.', data: { ...resume, total: 0 } });
+
+    expect(createdTotal).toBe(1);
+    expect(assignedTotal).toBe(0);
+  });
+
   it('propagates a standard error response and its HTTP status', () => {
     const payload = { success: false, message: 'Chamado não encontrado.', code: 'ticket_not_found', data: null };
     let status: number | undefined;

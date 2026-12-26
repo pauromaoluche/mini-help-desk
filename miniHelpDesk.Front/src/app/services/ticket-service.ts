@@ -66,11 +66,16 @@ export class TicketService {
       params = params.set('Category', filters.category);
     }
 
+    if (filters.createdByMe != null) {
+      params = params.set('CreatedByMe', filters.createdByMe);
+    }
+
     return this.http.get<ApiResponse<TicketSummaryResponse[]>>(`${this.apiUrl}/me/summary`, { params }).pipe(map((response) => response.data));
   }
 
-  getMyTicketResume() {
-    return this.http.get<ApiResponse<MyTicketsResumeResponse>>(`${this.apiUrl}/me/resume`).pipe(map((response) => response.data));
+  getMyTicketResume(createdByMe = false) {
+    const params = new HttpParams().set('CreatedByMe', createdByMe);
+    return this.http.get<ApiResponse<MyTicketsResumeResponse>>(`${this.apiUrl}/me/resume`, { params }).pipe(map((response) => response.data));
   }
 
   getTicketsFilters() {
