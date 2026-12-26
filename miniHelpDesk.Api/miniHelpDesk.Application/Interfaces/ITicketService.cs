@@ -9,7 +9,7 @@ namespace miniHelpDesk.Application.Interfaces
 
         Task<List<TicketSummaryResponse>> GetMyTicketsAsync(TicketFilterRequest filters);
 
-        Task<MyTicketResumeResponse> GetMyTicketsResumeAsync();
+        Task<MyTicketResumeResponse> GetMyTicketsResumeAsync(bool createdByMe = false);
 
         Task<TicketDetailResponse> GetByIdAsync(int id);
 

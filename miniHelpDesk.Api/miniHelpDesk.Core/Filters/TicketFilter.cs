@@ -15,5 +15,7 @@ namespace miniHelpDesk.Core.Filters
         public bool OnlyUnassigned { get; set; }
 
         public List<int> Sectors { get; set; } = new List<int>();
+
+        public bool CreatedByMe { get; set; } = false;
     }
 }

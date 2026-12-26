@@ -94,7 +94,8 @@ namespace miniHelpDesk.Application.Services
             {
                 Status = filters.Status,
                 Category = filters.Category,
-                Priority = filters.Priority
+                Priority = filters.Priority,
+                CreatedByMe = filters.CreatedByMe
             };
 
             var tickets = await _ticketRepository.GetByUserIdAsync(userId, ticketFilter);
@@ -102,12 +103,13 @@ namespace miniHelpDesk.Application.Services
             return _mapper.Map<List<TicketSummaryResponse>>(tickets);
         }
 
-        public async Task<MyTicketResumeResponse> GetMyTicketsResumeAsync()
+        public async Task<MyTicketResumeResponse> GetMyTicketsResumeAsync(bool createdByMe = false)
         {
             var userId = GetCurrentUserId();
 
-            var tickets = await _ticketRepository.GetByUserIdAsync(userId);
+            var tickets = await _ticketRepository.GetByUserIdAsync(userId, new TicketFilter { CreatedByMe = createdByMe });
 
+            var backlog = tickets.Count(ticket => ticket.Status == TicketStatusEnum.Backlog);
             var userBacklog = tickets.Count(ticket => ticket.Status == TicketStatusEnum.UserBacklog);
             var paused = tickets.Count(ticket => ticket.Status == TicketStatusEnum.Paused);
             var inProgress = tickets.Count(ticket => ticket.Status == TicketStatusEnum.InProgress);
@@ -116,7 +118,13 @@ namespace miniHelpDesk.Application.Services
 
             return new MyTicketResumeResponse
             {
-                Total = userBacklog + paused + inProgress + resolved + closed,
+                Total = tickets.Count,
+                InitialBacklog = new MyTicketResumeItemResponse
+                {
+                    Value = (int)TicketStatusEnum.Backlog,
+                    Name = GetDisplayName(TicketStatusEnum.Backlog),
+                    Qtd = backlog
+                },
                 Backlog = new MyTicketResumeItemResponse
                 {
                     Value = (int)TicketStatusEnum.UserBacklog,

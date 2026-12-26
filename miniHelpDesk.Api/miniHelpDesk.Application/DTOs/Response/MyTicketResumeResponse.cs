@@ -4,6 +4,7 @@
     {
         public int Total { get; set; } = 0;
 
+        public MyTicketResumeItemResponse InitialBacklog { get; set; } = new MyTicketResumeItemResponse();
         public MyTicketResumeItemResponse Backlog { get; set; } = new MyTicketResumeItemResponse();
         public MyTicketResumeItemResponse Paused { get; set; } = new MyTicketResumeItemResponse();
         public MyTicketResumeItemResponse InProgress { get; set; } = new MyTicketResumeItemResponse();

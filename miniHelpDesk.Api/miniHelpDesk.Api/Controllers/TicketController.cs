@@ -36,9 +36,9 @@ namespace miniHelpDesk.Api.Controllers
         }
 
         [HttpGet("me/resume")]
-        public async Task<IActionResult> GetMyTicketsResume()
+        public async Task<IActionResult> GetMyTicketsResume([FromQuery] bool createdByMe = false)
         {
-            var response = await _ticketService.GetMyTicketsResumeAsync();
+            var response = await _ticketService.GetMyTicketsResumeAsync(createdByMe);
 
             return Ok(ApiResponse<MyTicketResumeResponse>.Ok(response, "Resumo dos chamados obtido com sucesso."));
         }

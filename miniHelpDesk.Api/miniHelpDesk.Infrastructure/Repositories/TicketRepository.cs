@@ -72,7 +72,6 @@ namespace miniHelpDesk.Infrastructure.Repositories
                 .Include(t => t.AssignedTo)
                 .Include(t => t.Sector)
                 .Include(t => t.CreatedBy)
-                .Where(t => t.AssignedToId == userId)
                 .AsQueryable();
 
             if (filters?.Status.HasValue == true)
@@ -88,6 +87,15 @@ namespace miniHelpDesk.Infrastructure.Repositories
             if (filters?.Priority.HasValue == true)
             {
                 query = query.Where(t => t.Priority == filters.Priority.Value);
+            }
+
+            if (filters?.CreatedByMe == true)
+            {
+                query = query.Where(t => t.CreatedById == userId);
+            }
+            else
+            {
+                query = query.Where(t => t.AssignedToId == userId);
             }
 
             return await query.ToListAsync();
