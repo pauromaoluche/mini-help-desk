@@ -2,10 +2,13 @@
   [id]="selectId()"
   [attr.name]="name()"
   [attr.aria-label]="ariaLabel()"
+  [attr.aria-invalid]="ariaInvalid()"
+  [attr.aria-describedby]="ariaDescribedBy()"
   [ngModel]="value()"
   (ngModelChange)="selectValue($event)"
   [ngModelOptions]="{ standalone: true }"
   [disabled]="disabled() || formDisabled()"
+  [required]="required()"
   (blur)="onTouched()"
   [class]="selectClass()"
 >

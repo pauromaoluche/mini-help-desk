@@ -15,9 +15,12 @@ export class Select implements ControlValueAccessor {
   readonly options = contentChildren(SelectOption);
   readonly value = signal<unknown>(null);
   readonly disabled = input(false, { transform: booleanAttribute });
+  readonly required = input(false, { transform: booleanAttribute });
   readonly selectId = input<string>();
   readonly name = input<string>();
   readonly ariaLabel = input<string>();
+  readonly ariaInvalid = input<boolean | null>(null);
+  readonly ariaDescribedBy = input<string | null>(null);
   readonly selectClass = input('mt-1 w-full rounded-md border border-border bg-neutral-50 px-2 py-1.5 focus:border-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/30');
   readonly formDisabled = signal(false);
 

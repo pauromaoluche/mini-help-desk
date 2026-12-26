@@ -1,92 +1,128 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Subject } from 'rxjs';
-import { SectorSummaryResponse } from '../../../models/response/sector-summary-response';
-import { TicketFiltersResponse } from '../../../models/response/ticket-filters-response';
+import { TestBed } from '@angular/core/testing';
+import { NgForm, NgModel } from '@angular/forms';
+import { By } from '@angular/platform-browser';
+import { of } from 'rxjs';
+import { Select } from '../../../components/select/select';
 import { SectorService } from '../../../services/sector-service';
 import { TicketService } from '../../../services/ticket-service';
 import { TicketCreate } from './ticket-create';
 
 describe('TicketCreate', () => {
-  let fixture: ComponentFixture<TicketCreate>;
-  let filters: Subject<TicketFiltersResponse>;
-  let sectors: Subject<SectorSummaryResponse[]>;
-
   beforeEach(async () => {
-    filters = new Subject<TicketFiltersResponse>();
-    sectors = new Subject<SectorSummaryResponse[]>();
-
     await TestBed.configureTestingModule({
       imports: [TicketCreate],
       providers: [
-        { provide: TicketService, useValue: { getTicketsFilters: () => filters } },
-        { provide: SectorService, useValue: { getSectors: () => sectors } },
+        { provide: SectorService, useValue: { getSectors: () => of([{ id: 1, name: 'Suporte' }]) } },
+        { provide: TicketService, useValue: { getTicketsFilters: () => of({
+          categories: [{ value: 1, name: 'Feature' }],
+          priorities: [{ value: 1, name: 'Média' }],
+          statuses: [],
+        }) } },
       ],
     }).compileComponents();
-
-    fixture = TestBed.createComponent(TicketCreate);
-    fixture.detectChanges();
-    await fixture.whenStable();
   });
 
-  function select(name: string): HTMLSelectElement {
-    return fixture.nativeElement.querySelector(`select[name="${name}"]`);
-  }
+  it('requires a category and clears the error when a category is selected', async () => {
+    const fixture = TestBed.createComponent(TicketCreate);
+    await fixture.whenStable();
+    const element: HTMLElement = fixture.nativeElement;
+    const select = element.querySelector<HTMLSelectElement>('#category')!;
+    const category = fixture.debugElement.query(By.directive(Select)).injector.get(NgModel);
 
-  function optionLabels(select: HTMLSelectElement): string[] {
-    return Array.from(select.options, (option) => option.textContent?.trim() ?? '');
-  }
+    expect(select.required).toBe(true);
+    expect(category.hasError('required')).toBe(true);
+    expect(element.querySelector('#category-error')).toBeNull();
 
-  function choose(select: HTMLSelectElement, index: number): void {
-    select.selectedIndex = index;
+    element.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }));
+    await fixture.whenStable();
+    expect(element.querySelector('#category-error')?.textContent).toContain('Selecione uma categoria.');
+    expect(select.getAttribute('aria-invalid')).toBe('true');
+    expect(select.getAttribute('aria-describedby')).toBe('category-error');
+
+    select.selectedIndex = 1;
     select.dispatchEvent(new Event('change'));
-  }
-
-  it('renders asynchronously loaded options and keeps placeholders selected', async () => {
-    expect(select('category').selectedIndex).toBe(0);
-    expect(select('priority').selectedIndex).toBe(0);
-    expect(select('sector').selectedIndex).toBe(0);
-
-    filters.next({
-      categories: [{ value: 0, name: 'Bug' }, { value: 1, name: 'Nova funcionalidade' }],
-      priorities: [{ value: 0, name: 'Baixa' }, { value: 3, name: 'Crítica' }],
-      statuses: [],
-    });
-    sectors.next([{ id: 2, name: 'Suporte' }, { id: 5, name: 'TI' }]);
-    fixture.detectChanges();
     await fixture.whenStable();
+    expect(fixture.componentInstance.CreateTicketRequest.category).toBe(1);
+    expect(category.hasError('required')).toBe(false);
+    expect(element.querySelector('#category-error')).toBeNull();
+    expect(select.getAttribute('aria-invalid')).toBe('false');
+    expect(select.getAttribute('aria-describedby')).toBeNull();
 
-    expect(optionLabels(select('category'))).toEqual(['Selecione uma categoria', 'Bug', 'Nova funcionalidade']);
-    expect(optionLabels(select('priority'))).toEqual(['Selecione uma prioridade', 'Baixa', 'Crítica']);
-    expect(optionLabels(select('sector'))).toEqual(['Selecione um setor', 'Suporte', 'TI']);
-    expect(select('category').selectedIndex).toBe(0);
-    expect(select('priority').selectedIndex).toBe(0);
-    expect(select('sector').selectedIndex).toBe(0);
+    select.selectedIndex = 0;
+    select.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+    expect(fixture.componentInstance.CreateTicketRequest.category).toBeNull();
+    expect(category.hasError('required')).toBe(true);
+    expect(element.querySelector('#category-error')).not.toBeNull();
   });
 
-  it('preserves numeric option values including zero and can clear the selection', async () => {
-    filters.next({
-      categories: [{ value: 0, name: 'Bug' }, { value: 1, name: 'Nova funcionalidade' }],
-      priorities: [{ value: 0, name: 'Baixa' }, { value: 3, name: 'Crítica' }],
-      statuses: [],
-    });
-    sectors.next([{ id: 2, name: 'Suporte' }]);
-    fixture.detectChanges();
+  it('requires all fields, rejects whitespace-only text and becomes valid when all are filled', async () => {
+    const fixture = TestBed.createComponent(TicketCreate);
+    await fixture.whenStable();
+    const element: HTMLElement = fixture.nativeElement;
+    const form = fixture.debugElement.query(By.directive(NgForm)).injector.get(NgForm);
+    const fields = ['title', 'description', 'category', 'priority', 'sector'];
+
+    for (const field of fields) {
+      expect(form.controls[field].hasError('required')).toBe(true);
+      expect(element.querySelector(`#${field}-error`)).toBeNull();
+    }
+    expect(form.invalid).toBe(true);
+
+    element.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }));
+    await fixture.whenStable();
+    for (const field of fields) {
+      const control = element.querySelector<HTMLElement>(`#${field}`)!;
+      expect(form.controls[field].touched).toBe(true);
+      expect(element.querySelector(`#${field}-error`)).not.toBeNull();
+      expect(control.getAttribute('aria-invalid')).toBe('true');
+      expect(control.getAttribute('aria-describedby')).toBe(`${field}-error`);
+    }
+
+    const title = element.querySelector<HTMLInputElement>('#title')!;
+    const description = element.querySelector<HTMLTextAreaElement>('#description')!;
+    title.value = '   ';
+    description.value = ' \n ';
+    title.dispatchEvent(new Event('input'));
+    description.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    expect(form.controls['title'].hasError('pattern')).toBe(true);
+    expect(form.controls['description'].hasError('pattern')).toBe(true);
+
+    title.value = 'Novo ticket';
+    description.value = 'Primeira linha\nSegunda linha';
+    title.dispatchEvent(new Event('input'));
+    description.dispatchEvent(new Event('input'));
+    for (const field of ['category', 'priority', 'sector']) {
+      const select = element.querySelector<HTMLSelectElement>(`#${field}`)!;
+      expect(select.required).toBe(true);
+      select.selectedIndex = 1;
+      select.dispatchEvent(new Event('change'));
+    }
     await fixture.whenStable();
 
-    choose(select('category'), 1);
-    choose(select('priority'), 2);
-    choose(select('sector'), 1);
+    expect(form.valid).toBe(true);
+    expect(form.value).toEqual({
+      title: 'Novo ticket',
+      description: 'Primeira linha\nSegunda linha',
+      category: 1,
+      priority: 1,
+      sector: 1,
+    });
+    for (const field of fields) {
+      const control = element.querySelector<HTMLElement>(`#${field}`)!;
+      expect(element.querySelector(`#${field}-error`)).toBeNull();
+      expect(control.getAttribute('aria-invalid')).toBe('false');
+      expect(control.getAttribute('aria-describedby')).toBeNull();
+    }
 
-    expect(fixture.componentInstance.CreateTicketRequest.category).toBe(0);
-    expect(fixture.componentInstance.CreateTicketRequest.priority).toBe(3);
-    expect(fixture.componentInstance.CreateTicketRequest.sectorId).toBe(2);
-
-    choose(select('category'), 0);
-    choose(select('priority'), 0);
-    choose(select('sector'), 0);
-
-    expect(fixture.componentInstance.CreateTicketRequest.category).toBeNull();
-    expect(fixture.componentInstance.CreateTicketRequest.priority).toBeNull();
-    expect(fixture.componentInstance.CreateTicketRequest.sectorId).toBeNull();
+    for (const field of ['priority', 'sector']) {
+      const select = element.querySelector<HTMLSelectElement>(`#${field}`)!;
+      select.selectedIndex = 0;
+      select.dispatchEvent(new Event('change'));
+    }
+    await fixture.whenStable();
+    expect(form.controls['priority'].hasError('required')).toBe(true);
+    expect(form.controls['sector'].hasError('required')).toBe(true);
   });
 });

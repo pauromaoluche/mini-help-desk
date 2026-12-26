@@ -15,18 +15,26 @@
         <p class="mt-1 text-xs text-muted">Descreva a solicitação e informe os detalhes do atendimento.</p>
       </div>
 
-      <form (submit)="$event.preventDefault()">
+      <form #ticketForm="ngForm" (ngSubmit)="ticketForm.control.markAllAsTouched()">
         <div class="space-y-5 p-5">
           <div>
             <label for="title" class="font-medium">Título</label>
             <input
               id="title"
               [(ngModel)]="CreateTicketRequest.title"
+              #titleField="ngModel"
               name="title"
               type="text"
+              required
+              pattern=".*\S.*"
+              [attr.aria-invalid]="titleField.invalid && titleField.touched"
+              [attr.aria-describedby]="titleField.invalid && titleField.touched ? 'title-error' : null"
               placeholder="Digite o título do ticket"
               class="mt-1 w-full rounded-md border border-border bg-neutral-50 px-3 py-2 focus:border-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/30"
             />
+            @if (titleField.invalid && titleField.touched) {
+              <p id="title-error" class="mt-1 text-sm text-red-600">Informe um título.</p>
+            }
           </div>
 
           <div>
@@ -34,11 +42,19 @@
             <textarea
               id="description"
               [(ngModel)]="CreateTicketRequest.description"
+              #descriptionField="ngModel"
               name="description"
               rows="4"
+              required
+              pattern="[\s\S]*\S[\s\S]*"
+              [attr.aria-invalid]="descriptionField.invalid && descriptionField.touched"
+              [attr.aria-describedby]="descriptionField.invalid && descriptionField.touched ? 'description-error' : null"
               placeholder="Descreva sua solicitação com mais detalhes"
               class="mt-1 w-full rounded-md border border-border bg-neutral-50 px-3 py-2 focus:border-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/30"
             ></textarea>
+            @if (descriptionField.invalid && descriptionField.touched) {
+              <p id="description-error" class="mt-1 text-sm text-red-600">Informe uma descrição.</p>
+            }
           </div>
 
           <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
@@ -47,39 +63,60 @@
               <app-select
                 selectId="category"
                 [(ngModel)]="CreateTicketRequest.category"
+                #categoryField="ngModel"
                 name="category"
+                required
+                [ariaInvalid]="categoryField.invalid && categoryField.touched"
+                [ariaDescribedBy]="categoryField.invalid && categoryField.touched ? 'category-error' : null"
               >
                 <app-option [value]="null">Selecione uma categoria</app-option>
                 @for (category of filters()?.categories; track category.value) {
                   <app-option [value]="category.value">{{ category.name }}</app-option>
                 }
               </app-select>
+              @if (categoryField.invalid && categoryField.touched) {
+                <p id="category-error" class="mt-1 text-sm text-red-600">Selecione uma categoria.</p>
+              }
             </div>
             <div>
               <label for="priority" class="font-medium">Prioridade</label>
               <app-select
                 selectId="priority"
                 [(ngModel)]="CreateTicketRequest.priority"
+                #priorityField="ngModel"
                 name="priority"
+                required
+                [ariaInvalid]="priorityField.invalid && priorityField.touched"
+                [ariaDescribedBy]="priorityField.invalid && priorityField.touched ? 'priority-error' : null"
               >
                 <app-option [value]="null">Selecione uma prioridade</app-option>
                 @for (priority of filters()?.priorities; track priority.value) {
                   <app-option [value]="priority.value">{{ priority.name }}</app-option>
                 }
               </app-select>
+              @if (priorityField.invalid && priorityField.touched) {
+                <p id="priority-error" class="mt-1 text-sm text-red-600">Selecione uma prioridade.</p>
+              }
             </div>
             <div>
               <label for="sector" class="font-medium">Setor</label>
               <app-select
                 selectId="sector"
                 [(ngModel)]="CreateTicketRequest.sectorId"
+                #sectorField="ngModel"
                 name="sector"
+                required
+                [ariaInvalid]="sectorField.invalid && sectorField.touched"
+                [ariaDescribedBy]="sectorField.invalid && sectorField.touched ? 'sector-error' : null"
               >
                 <app-option [value]="null">Selecione um setor</app-option>
                 @for (sector of sectors(); track sector.id) {
                   <app-option [value]="sector.id">{{ sector.name }}</app-option>
                 }
               </app-select>
+              @if (sectorField.invalid && sectorField.touched) {
+                <p id="sector-error" class="mt-1 text-sm text-red-600">Selecione um setor.</p>
+              }
             </div>
           </div>
         </div>
