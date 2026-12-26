@@ -15,7 +15,7 @@
         <p class="mt-1 text-xs text-muted">Descreva a solicitação e informe os detalhes do atendimento.</p>
       </div>
 
-      <form #ticketForm="ngForm" (ngSubmit)="ticketForm.control.markAllAsTouched()">
+      <form #ticketForm="ngForm"  (ngSubmit)="createTicket(); ticketForm.control.markAllAsTouched()">
         <div class="space-y-5 p-5">
           <div>
             <label for="title" class="font-medium">Título</label>

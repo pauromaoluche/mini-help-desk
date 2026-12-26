@@ -55,4 +55,23 @@ export class TicketCreate {
       error: (error) => console.error('Erro ao buscar filtros de chamados:', error),
     });
   }
+
+  createTicket() {
+    const requestData: CreateTicketRequest = {
+      title: this.CreateTicketRequest.title,
+      description: this.CreateTicketRequest.description,
+      category: this.CreateTicketRequest.category!,
+      priority: this.CreateTicketRequest.priority!,
+      sectorId: this.CreateTicketRequest.sectorId!,
+    };
+
+    this.ticketService.CreateTicket(requestData).subscribe({
+      next: (response) => {
+        console.log('Chamado criado com sucesso:', response);
+      },
+      error: (error) => {
+        console.error('Erro ao criar chamado:', error);
+      },
+    });
+  }
 }

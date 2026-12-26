@@ -10,6 +10,7 @@ import { MyTicketsResumeResponse } from '../models/response/my-tickets-resume-re
 import { TicketFiltersResponse } from '../models/response/ticket-filters-response';
 import { TransferTicket } from '../models/request/transfer-ticket';
 import { UpdateTicketProgressRequest } from '../models/request/update-ticket-progress-request';
+import { CreateTicketRequest } from '../models/request/create-ticket-request';
 
 @Injectable({
   providedIn: 'root',
@@ -85,5 +86,9 @@ export class TicketService {
 
   updateProgress(ticketId: number, data: UpdateTicketProgressRequest) {
     return this.http.patch(`${this.apiUrl}/${ticketId}/progress`, data);
+  }
+
+  CreateTicket(data: CreateTicketRequest) {
+    return this.http.post(`${this.apiUrl}`, data);
   }
 }
