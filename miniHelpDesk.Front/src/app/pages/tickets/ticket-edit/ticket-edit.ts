@@ -16,6 +16,9 @@ import { UpdateTicketProgressRequest } from '../../../models/request/update-tick
 import { FormsModule } from '@angular/forms';
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
+import { ToastService } from '../../../services/toast-service';
+import { apiErrorMessage } from '../../../models/response/api-response';
+import { finalize } from 'rxjs';
 
 @Component({
   imports: [Container, Modal, Button, TransferTicketComponent, Select, SelectOption, FormsModule, DatePipe, NotFound, PageHeader],
@@ -26,9 +29,12 @@ export class TicketEdit {
   readonly ticket = signal<TicketDetailResponse | null>(null);
   readonly filters = signal<TicketFiltersResponse | null>(null);
   readonly ticketState = signal<'loading' | 'loaded' | 'not-found' | 'error'>('loading');
+  readonly assigning = signal(false);
+  readonly updating = signal(false);
 
   private route = inject(ActivatedRoute);
   private authorizationService = inject(AuthorizationService);
+  private toast = inject(ToastService);
 
   updateProgressData: UpdateTicketProgressRequest = {
     status: 0,
@@ -97,34 +103,38 @@ export class TicketEdit {
   }
 
   assignTicket(): void {
-    if (!this.ticketId) return;
+    if (!this.ticketId || this.assigning()) return;
 
-    this.ticketService.assignTicket(this.ticketId).subscribe({
-      next: () => {
-        console.log('Chamado assinado com sucesso');
-        alert('Chamado assinado com sucesso');
+    this.assigning.set(true);
+    this.ticketService.assignTicket(this.ticketId).pipe(finalize(() => this.assigning.set(false))).subscribe({
+      next: (response) => {
+        this.toast.success(response?.message || 'Chamado atribuído com sucesso.');
         this.getTicket();
       },
-      error: (error) => console.error('Erro ao assinar chamado:', error),
+      error: (error: unknown) => {
+        this.toast.error(apiErrorMessage(error, 'Não foi possível assinar o chamado. Tente novamente.'));
+      },
     });
   }
 
   updateProgress(): void {
-    if (!this.ticketId || !this.updateProgressData) return;
+    if (!this.ticketId || !this.updateProgressData || this.updating()) return;
 
     if (!this.canUpdateProgress()) {
-      alert('Você não tem permissão para atualizar o progresso deste chamado.');
+      this.toast.warning('Você não tem permissão para atualizar o progresso deste chamado.');
       return;
     }
 
-      this.ticketService.updateProgress(+this.ticketId, this.updateProgressData).subscribe({
-        next: () => {
-          console.log('Progresso atualizado com sucesso');
-          alert('Progresso atualizado com sucesso');
-          this.getTicket();
-        },
-        error: (error) => console.error('Erro ao atualizar progresso:', error),
-      });
+    this.updating.set(true);
+    this.ticketService.updateProgress(+this.ticketId, this.updateProgressData).pipe(finalize(() => this.updating.set(false))).subscribe({
+      next: (response) => {
+        this.toast.success(response?.message || 'Progresso do chamado atualizado com sucesso.');
+        this.getTicket();
+      },
+      error: (error: unknown) => {
+        this.toast.error(apiErrorMessage(error, 'Não foi possível atualizar o progresso do chamado. Tente novamente.'));
+      },
+    });
   }
 
   goBack(): void {

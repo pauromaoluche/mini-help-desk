@@ -13,6 +13,7 @@ describe('App', () => {
     const fixture = TestBed.createComponent(App);
     const app = fixture.componentInstance;
     expect(app).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('app-toast')).not.toBeNull();
   });
 
 /*   it('should render title', async () => {

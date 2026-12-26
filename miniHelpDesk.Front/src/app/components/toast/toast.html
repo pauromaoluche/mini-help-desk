@@ -1,0 +1,37 @@
+<div class="pointer-events-none fixed right-4 bottom-4 z-50 flex w-[calc(100%-2rem)] max-w-sm flex-col gap-3 sm:right-6 sm:bottom-6">
+  @for (toast of notifications.toasts(); track toast.id) {
+    <div
+      [attr.role]="toast.type === 'error' || toast.type === 'warning' ? 'alert' : 'status'"
+      aria-atomic="true"
+      class="pointer-events-auto flex items-start gap-3 rounded-lg border bg-white p-4 text-sm text-body shadow-lg"
+      [class.border-green-200]="toast.type === 'success'"
+      [class.border-red-200]="toast.type === 'error'"
+      [class.border-amber-200]="toast.type === 'warning'"
+      [class.border-blue-200]="toast.type === 'info'"
+    >
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        class="h-5 w-5 shrink-0"
+        [class.text-green-700]="toast.type === 'success'"
+        [class.text-red-700]="toast.type === 'error'"
+        [class.text-amber-700]="toast.type === 'warning'"
+        [class.text-blue-700]="toast.type === 'info'"
+      >
+        @if (toast.type === 'success') {
+          <path d="m5 12 4 4L19 6" />
+        } @else if (toast.type === 'error') {
+          <path d="m6 6 12 12M6 18 18 6" />
+        } @else {
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 11v5m0-8h.01" />
+        }
+      </svg>
+      <p class="min-w-0 flex-1 break-words">{{ toast.message }}</p>
+      <button type="button" (click)="notifications.dismiss(toast.id)" aria-label="Fechar notificação"
+        class="shrink-0 cursor-pointer rounded text-muted hover:text-body focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="h-5 w-5">
+          <path d="m6 6 12 12M6 18 18 6" />
+        </svg>
+      </button>
+    </div>
+  }
+</div>

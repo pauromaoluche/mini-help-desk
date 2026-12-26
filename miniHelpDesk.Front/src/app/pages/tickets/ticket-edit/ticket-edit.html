@@ -14,7 +14,7 @@
           <div class="flex flex-wrap items-start justify-between gap-3">
             <h2 class="min-w-0 font-semibold">{{ ticket()?.title }}</h2>
             <div class="flex flex-wrap gap-2">
-              <app-button (click)="assignTicket()" [disabled]="!ticket() || ticket()?.assignedToId != null" title="Assinar ticket">Assinar ticket</app-button>
+              <app-button (click)="assignTicket()" [disabled]="!ticket() || ticket()?.assignedToId != null || assigning()" title="Assinar ticket">Assinar ticket</app-button>
               <app-button [disabled]="!ticket() || !canTransferTicket()" (click)="transferModal.open(ticket())" title="Encaminhar ticket">Encaminhar</app-button>
               <app-button (click)="historyModal.toggle()" title="Ver histórico do ticket">Ver Histórico</app-button>
             </div>
@@ -135,7 +135,7 @@
               <span id="dirty" class="hidden text-xs text-gh-muted">Alterações não salvas</span>
               <div class="ml-auto flex gap-2">
                 <app-button>Desfazer</app-button>
-                <app-button variant="primary" type="submit">Salvar</app-button>
+                <app-button variant="primary" type="submit" [disabled]="updating()">Salvar</app-button>
               </div>
             </div>
           </fieldset>

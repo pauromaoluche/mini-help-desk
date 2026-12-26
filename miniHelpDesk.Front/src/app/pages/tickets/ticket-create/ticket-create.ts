@@ -6,9 +6,12 @@ import { TicketService } from '../../../services/ticket-service';
 import { SectorService } from '../../../services/sector-service';
 import { SectorSummaryResponse } from '../../../models/response/sector-summary-response';
 import { TicketFiltersResponse } from '../../../models/response/ticket-filters-response';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, NgForm } from '@angular/forms';
 import { Select } from '../../../components/select/select';
 import { SelectOption } from '../../../components/select/select-option';
+import { ToastService } from '../../../services/toast-service';
+import { apiErrorMessage } from '../../../models/response/api-response';
+import { finalize } from 'rxjs';
 
 type TicketCreateForm = Omit<CreateTicketRequest, 'category' | 'priority' | 'sectorId'> & {
   category: number | null;
@@ -32,10 +35,12 @@ export class TicketCreate {
 
   readonly sectors = signal<SectorSummaryResponse[]>([]);
   readonly filters = signal<TicketFiltersResponse | null>(null);
+  readonly creating = signal(false);
 
   constructor(
     private ticketService: TicketService,
     private sectorService: SectorService,
+    private toast: ToastService,
   ) {}
 
   ngOnInit() {
@@ -56,21 +61,27 @@ export class TicketCreate {
     });
   }
 
-  createTicket() {
+  createTicket(form?: NgForm) {
+    form?.control.markAllAsTouched();
+    const { title, description, category, priority, sectorId } = this.CreateTicketRequest;
+
+    if (form?.invalid || this.creating() || !title.trim() || !description.trim() || category == null || priority == null || sectorId == null) return;
+
     const requestData: CreateTicketRequest = {
-      title: this.CreateTicketRequest.title,
-      description: this.CreateTicketRequest.description,
-      category: this.CreateTicketRequest.category!,
-      priority: this.CreateTicketRequest.priority!,
-      sectorId: this.CreateTicketRequest.sectorId!,
+      title,
+      description,
+      category,
+      priority,
+      sectorId,
     };
 
-    this.ticketService.CreateTicket(requestData).subscribe({
+    this.creating.set(true);
+    this.ticketService.CreateTicket(requestData).pipe(finalize(() => this.creating.set(false))).subscribe({
       next: (response) => {
-        console.log('Chamado criado com sucesso:', response);
+        this.toast.success(response?.message || 'Chamado criado com sucesso.');
       },
-      error: (error) => {
-        console.error('Erro ao criar chamado:', error);
+      error: (error: unknown) => {
+        this.toast.error(apiErrorMessage(error, 'Não foi possível criar o chamado. Tente novamente.'));
       },
     });
   }

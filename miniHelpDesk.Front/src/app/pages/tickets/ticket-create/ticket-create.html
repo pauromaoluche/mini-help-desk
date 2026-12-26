@@ -15,7 +15,7 @@
         <p class="mt-1 text-xs text-muted">Descreva a solicitação e informe os detalhes do atendimento.</p>
       </div>
 
-      <form #ticketForm="ngForm"  (ngSubmit)="createTicket(); ticketForm.control.markAllAsTouched()">
+      <form #ticketForm="ngForm" (ngSubmit)="createTicket(ticketForm)">
         <div class="space-y-5 p-5">
           <div>
             <label for="title" class="font-medium">Título</label>
@@ -130,9 +130,10 @@
           </button>
           <button
             type="submit"
-            class="inline-flex h-9 cursor-pointer items-center justify-center gap-2 rounded-md border border-transparent bg-primary px-3 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            [disabled]="creating()"
+            class="inline-flex h-9 cursor-pointer items-center justify-center gap-2 rounded-md border border-transparent bg-primary px-3 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
           >
-            Criar ticket
+            {{ creating() ? 'Criando...' : 'Criar ticket' }}
           </button>
         </div>
       </form>

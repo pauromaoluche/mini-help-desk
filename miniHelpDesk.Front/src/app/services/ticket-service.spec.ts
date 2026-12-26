@@ -2,7 +2,9 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { API_BASE_URL } from '../config/api.config';
+import { TicketDetailResponse } from '../models/response/ticket-detail-response';
 import { TicketSummaryResponse } from '../models/response/ticket-summary-response';
+import { ApiResponse } from '../models/response/api-response';
 import { TicketService } from './ticket-service';
 
 describe('TicketService', () => {
@@ -30,11 +32,13 @@ describe('TicketService', () => {
       id: 1,
       title: 'Printer',
       description: 'Not printing',
-      category: 0,
-      status: 0,
-      priority: 2,
-      sectorId: 1,
-      createdAt: '2026-01-01T00:00:00Z',
+      category: { id: 1, name: 'Hardware' },
+      status: { id: 1, name: 'Aberto' },
+      priority: { id: 2, name: 'Alta' },
+      sector: { id: 1, name: 'TI' },
+      createdById: 1,
+      createdBy: null,
+      createdAt: new Date('2026-01-01T00:00:00Z'),
     }];
     let result: TicketSummaryResponse[] | undefined;
 
@@ -44,7 +48,69 @@ describe('TicketService', () => {
 
     const request = httpTesting.expectOne(`${API_BASE_URL}/tickets`);
     expect(request.request.method).toBe('GET');
-    request.flush(tickets);
+    request.flush({ success: true, message: 'Chamados listados com sucesso.', data: tickets });
     expect(result).toEqual(tickets);
+  });
+
+  it('returns the updated ticket from the progress response', () => {
+    const update = { status: 1, category: 1, priority: 2, progress: 50 };
+    const ticket = {
+      id: 1,
+      title: 'Printer',
+      description: 'Not printing',
+      category: { id: 1, name: 'Hardware' },
+      status: { id: 1, name: 'Aberto' },
+      priority: { id: 2, name: 'Alta' },
+      sector: { id: 1, name: 'TI' },
+      createdById: 1,
+      createdBy: null,
+      createdAt: new Date('2026-01-01T00:00:00Z'),
+      progress: 50,
+    };
+    let result: ApiResponse<TicketDetailResponse> | undefined;
+
+    service.updateProgress(1, update).subscribe((response) => result = response);
+
+    const request = httpTesting.expectOne(`${API_BASE_URL}/tickets/1/progress`);
+    expect(request.request.method).toBe('PATCH');
+    expect(request.request.body).toEqual(update);
+    request.flush({ success: true, message: 'Progresso atualizado.', data: ticket });
+    expect(result).toEqual({ success: true, message: 'Progresso atualizado.', data: ticket });
+  });
+
+  it('preserves the API message and data for assignment and creation', () => {
+    const ticket = { id: 1, title: 'Novo ticket' };
+    const create = { title: 'Novo ticket', description: 'Descrição', category: 1, priority: 1, sectorId: 1 };
+    let assigned: ApiResponse<TicketSummaryResponse> | undefined;
+    let created: ApiResponse<TicketSummaryResponse> | undefined;
+
+    service.assignTicket('1').subscribe((response) => assigned = response);
+    service.CreateTicket(create).subscribe((response) => created = response);
+
+    const assignRequest = httpTesting.expectOne(`${API_BASE_URL}/tickets/1/assign`);
+    expect(assignRequest.request.method).toBe('PATCH');
+    assignRequest.flush({ success: true, message: 'Chamado atribuído com sucesso.', data: ticket });
+    const createRequest = httpTesting.expectOne(`${API_BASE_URL}/tickets`);
+    expect(createRequest.request.method).toBe('POST');
+    expect(createRequest.request.body).toEqual(create);
+    createRequest.flush({ success: true, message: 'Chamado criado com sucesso.', data: ticket });
+
+    expect(assigned?.message).toBe('Chamado atribuído com sucesso.');
+    expect(created?.message).toBe('Chamado criado com sucesso.');
+  });
+
+  it('propagates a standard error response and its HTTP status', () => {
+    const payload = { success: false, message: 'Chamado não encontrado.', code: 'ticket_not_found', data: null };
+    let status: number | undefined;
+    let errorBody: unknown;
+
+    service.getTicket(42).subscribe({ error: (error) => {
+      status = error.status;
+      errorBody = error.error;
+    }});
+
+    httpTesting.expectOne(`${API_BASE_URL}/tickets/42`).flush(payload, { status: 404, statusText: 'Not Found' });
+    expect(status).toBe(404);
+    expect(errorBody).toEqual(payload);
   });
 });

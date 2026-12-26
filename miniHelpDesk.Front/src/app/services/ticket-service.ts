@@ -1,6 +1,6 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { tap } from 'rxjs';
+import { map } from 'rxjs';
 import { TicketFilter } from '../models/response/ticket-filter';
 import { TicketDetailResponse } from '../models/response/ticket-detail-response';
 
@@ -11,6 +11,7 @@ import { TicketFiltersResponse } from '../models/response/ticket-filters-respons
 import { TransferTicket } from '../models/request/transfer-ticket';
 import { UpdateTicketProgressRequest } from '../models/request/update-ticket-progress-request';
 import { CreateTicketRequest } from '../models/request/create-ticket-request';
+import { ApiResponse } from '../models/response/api-response';
 
 @Injectable({
   providedIn: 'root',
@@ -43,11 +44,11 @@ export class TicketService {
       params = params.set('MySectors', filters.mySectors);
     }
 
-    return this.http.get<TicketSummaryResponse[]>(this.apiUrl, { params });
+    return this.http.get<ApiResponse<TicketSummaryResponse[]>>(this.apiUrl, { params }).pipe(map((response) => response.data));
   }
 
   getTicket(ticketId: number) {
-    return this.http.get<TicketDetailResponse | null>(`${this.apiUrl}/${ticketId}`);
+    return this.http.get<ApiResponse<TicketDetailResponse>>(`${this.apiUrl}/${ticketId}`).pipe(map((response) => response.data));
   }
 
   getMyTickets(filters: TicketFilter = {}) {
@@ -65,30 +66,30 @@ export class TicketService {
       params = params.set('Category', filters.category);
     }
 
-    return this.http.get<TicketSummaryResponse[]>(`${this.apiUrl}/me/summary`, { params });
+    return this.http.get<ApiResponse<TicketSummaryResponse[]>>(`${this.apiUrl}/me/summary`, { params }).pipe(map((response) => response.data));
   }
 
   getMyTicketResume() {
-    return this.http.get<MyTicketsResumeResponse>(`${this.apiUrl}/me/resume`).pipe(tap((resume) => {}));
+    return this.http.get<ApiResponse<MyTicketsResumeResponse>>(`${this.apiUrl}/me/resume`).pipe(map((response) => response.data));
   }
 
   getTicketsFilters() {
-    return this.http.get<TicketFiltersResponse>(`${this.apiUrl}/filters`);
+    return this.http.get<ApiResponse<TicketFiltersResponse>>(`${this.apiUrl}/filters`).pipe(map((response) => response.data));
   }
 
   assignTicket(ticketId: string) {
-    return this.http.patch(`${this.apiUrl}/${ticketId}/assign`, {});
+    return this.http.patch<ApiResponse<TicketSummaryResponse>>(`${this.apiUrl}/${ticketId}/assign`, {});
   }
 
   transferTicket(ticketId: number, filters: TransferTicket) {
-    return this.http.patch(`${this.apiUrl}/${ticketId}/transfer`, filters);
+    return this.http.patch<ApiResponse<TicketSummaryResponse>>(`${this.apiUrl}/${ticketId}/transfer`, filters).pipe(map((response) => response.data));
   }
 
   updateProgress(ticketId: number, data: UpdateTicketProgressRequest) {
-    return this.http.patch(`${this.apiUrl}/${ticketId}/progress`, data);
+    return this.http.patch<ApiResponse<TicketDetailResponse>>(`${this.apiUrl}/${ticketId}/progress`, data);
   }
 
   CreateTicket(data: CreateTicketRequest) {
-    return this.http.post(`${this.apiUrl}`, data);
+    return this.http.post<ApiResponse<TicketSummaryResponse>>(this.apiUrl, data);
   }
 }

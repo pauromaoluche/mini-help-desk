@@ -1,23 +1,32 @@
 import { TestBed } from '@angular/core/testing';
 import { NgForm, NgModel } from '@angular/forms';
 import { By } from '@angular/platform-browser';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
+import { HttpErrorResponse } from '@angular/common/http';
+import { vi } from 'vitest';
 import { Select } from '../../../components/select/select';
 import { SectorService } from '../../../services/sector-service';
 import { TicketService } from '../../../services/ticket-service';
+import { ToastService } from '../../../services/toast-service';
 import { TicketCreate } from './ticket-create';
 
 describe('TicketCreate', () => {
+  const createTicket = vi.fn();
+
   beforeEach(async () => {
+    createTicket.mockReset();
     await TestBed.configureTestingModule({
       imports: [TicketCreate],
       providers: [
         { provide: SectorService, useValue: { getSectors: () => of([{ id: 1, name: 'Suporte' }]) } },
-        { provide: TicketService, useValue: { getTicketsFilters: () => of({
-          categories: [{ value: 1, name: 'Feature' }],
-          priorities: [{ value: 1, name: 'Média' }],
-          statuses: [],
-        }) } },
+        { provide: TicketService, useValue: {
+          getTicketsFilters: () => of({
+            categories: [{ value: 1, name: 'Feature' }],
+            priorities: [{ value: 1, name: 'Média' }],
+            statuses: [],
+          }),
+          CreateTicket: createTicket,
+        } },
       ],
     }).compileComponents();
   });
@@ -35,6 +44,7 @@ describe('TicketCreate', () => {
 
     element.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }));
     await fixture.whenStable();
+    expect(createTicket).not.toHaveBeenCalled();
     expect(element.querySelector('#category-error')?.textContent).toContain('Selecione uma categoria.');
     expect(select.getAttribute('aria-invalid')).toBe('true');
     expect(select.getAttribute('aria-describedby')).toBe('category-error');
@@ -124,5 +134,33 @@ describe('TicketCreate', () => {
     await fixture.whenStable();
     expect(form.controls['priority'].hasError('required')).toBe(true);
     expect(form.controls['sector'].hasError('required')).toBe(true);
+  });
+
+  it('shows API success and failure messages and does not send invalid forms', async () => {
+    const fixture = TestBed.createComponent(TicketCreate);
+    await fixture.whenStable();
+    const toast = TestBed.inject(ToastService);
+    const component = fixture.componentInstance;
+    const element: HTMLElement = fixture.nativeElement;
+
+    element.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }));
+    expect(createTicket).not.toHaveBeenCalled();
+    expect(toast.toasts()).toEqual([]);
+
+    component.CreateTicketRequest = { title: 'Novo ticket', description: 'Descrição', category: 1, priority: 1, sectorId: 1 };
+    await fixture.whenStable();
+    createTicket.mockReturnValue(of({ success: true, message: 'Chamado criado com sucesso.', data: null }));
+    element.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }));
+    await fixture.whenStable();
+    expect(createTicket).toHaveBeenCalledWith({ title: 'Novo ticket', description: 'Descrição', category: 1, priority: 1, sectorId: 1 });
+    expect(toast.toasts()[0]).toMatchObject({ type: 'success', message: 'Chamado criado com sucesso.' });
+
+    createTicket.mockReturnValue(throwError(() => new HttpErrorResponse({
+      status: 400, error: { success: false, code: 'validation_error', message: 'Confira os dados informados.', errors: [] },
+    })));
+    element.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }));
+    await fixture.whenStable();
+    expect(toast.toasts()[1]).toMatchObject({ type: 'error', message: 'Confira os dados informados.' });
+    expect(component.creating()).toBe(false);
   });
 });
