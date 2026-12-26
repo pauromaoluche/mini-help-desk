@@ -1,5 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { of } from 'rxjs';
+import { UserService } from '../../services/user-service';
 import { DefaultLayout } from './default-layout';
 
 describe('DefaultLayout', () => {
@@ -9,7 +11,7 @@ describe('DefaultLayout', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [DefaultLayout],
-      providers: [provideRouter([])],
+      providers: [provideRouter([]), { provide: UserService, useValue: { getMe: () => of(null) } }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(DefaultLayout);
