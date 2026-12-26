@@ -1,5 +1,5 @@
 export interface TransferTicket {
-  newAssignedToId?: number;
+  newAssignedToId?: number | null;
   category?: number;
   priority?: number;
   sectorId?: number;

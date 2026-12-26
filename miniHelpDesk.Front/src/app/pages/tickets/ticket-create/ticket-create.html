@@ -21,6 +21,7 @@
             <label for="title" class="font-medium">Título</label>
             <input
               id="title"
+              [(ngModel)]="CreateTicketRequest.title"
               name="title"
               type="text"
               placeholder="Digite o título do ticket"
@@ -32,6 +33,7 @@
             <label for="description" class="font-medium">Descrição</label>
             <textarea
               id="description"
+              [(ngModel)]="CreateTicketRequest.description"
               name="description"
               rows="4"
               placeholder="Descreva sua solicitação com mais detalhes"
@@ -42,33 +44,42 @@
           <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
             <div>
               <label for="category" class="font-medium">Categoria</label>
-              <select
-                id="category"
+              <app-select
+                selectId="category"
+                [(ngModel)]="CreateTicketRequest.category"
                 name="category"
-                class="mt-1 w-full rounded-md border border-border bg-neutral-50 px-2 py-1.5 focus:border-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/30"
               >
-                <option value="" selected></option>
-              </select>
+                <app-option [value]="null">Selecione uma categoria</app-option>
+                @for (category of filters()?.categories; track category.value) {
+                  <app-option [value]="category.value">{{ category.name }}</app-option>
+                }
+              </app-select>
             </div>
             <div>
               <label for="priority" class="font-medium">Prioridade</label>
-              <select
-                id="priority"
+              <app-select
+                selectId="priority"
+                [(ngModel)]="CreateTicketRequest.priority"
                 name="priority"
-                class="mt-1 w-full rounded-md border border-border bg-neutral-50 px-2 py-1.5 focus:border-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/30"
               >
-                <option value="" selected></option>
-              </select>
+                <app-option [value]="null">Selecione uma prioridade</app-option>
+                @for (priority of filters()?.priorities; track priority.value) {
+                  <app-option [value]="priority.value">{{ priority.name }}</app-option>
+                }
+              </app-select>
             </div>
             <div>
               <label for="sector" class="font-medium">Setor</label>
-              <select
-                id="sector"
+              <app-select
+                selectId="sector"
+                [(ngModel)]="CreateTicketRequest.sectorId"
                 name="sector"
-                class="mt-1 w-full rounded-md border border-border bg-neutral-50 px-2 py-1.5 focus:border-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/30"
               >
-                <option value="" selected></option>
-              </select>
+                <app-option [value]="null">Selecione um setor</app-option>
+                @for (sector of sectors(); track sector.id) {
+                  <app-option [value]="sector.id">{{ sector.name }}</app-option>
+                }
+              </app-select>
             </div>
           </div>
         </div>

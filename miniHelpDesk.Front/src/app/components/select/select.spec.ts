@@ -9,7 +9,7 @@ import { Select } from './select';
   imports: [FormsModule, Select, SelectOption],
   template: `
     <form>
-      <app-select [(ngModel)]="selected" name="priority" [disabled]="disabled()">
+      <app-select [(ngModel)]="selected" name="priority" selectId="ticket-priority" ariaLabel="Prioridade" [disabled]="disabled()">
         @for (option of options(); track option.value) {
           <app-option [value]="option.value">{{ option.label }}</app-option>
         }
@@ -52,6 +52,10 @@ describe('Select', () => {
     await fixture.whenStable();
     const select: HTMLSelectElement = fixture.nativeElement.querySelector('select');
     const model = fixture.debugElement.query(By.directive(Select)).injector.get(NgModel);
+
+    expect(select.id).toBe('ticket-priority');
+    expect(select.name).toBe('priority');
+    expect(select.getAttribute('aria-label')).toBe('Prioridade');
 
     fixture.componentInstance.options.set([{ value: 2, label: 'Urgente' }]);
     await fixture.whenStable();

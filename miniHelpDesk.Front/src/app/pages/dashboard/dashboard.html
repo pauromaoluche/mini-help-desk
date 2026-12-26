@@ -58,17 +58,17 @@
         placeholder="Buscar por título ou #"
         class="rounded-md border border-border px-3 py-1.5 focus:border-gh-blue focus:outline-none focus:ring-2 focus:ring-gh-blue/30"
       />
-      <select id="fPrio" class="rounded-md border border-border bg-gh-subtle px-2 py-1.5 focus:border-gh-blue focus:outline-none focus:ring-2 focus:ring-gh-blue/30">
-        <option value="">Prioridade: todas</option>
-        <option>Alta</option>
-        <option>Média</option>
-        <option>Baixa</option>
-      </select>
-      <select id="fSort" class="rounded-md border border-border bg-gh-subtle px-2 py-1.5 focus:border-gh-blue focus:outline-none focus:ring-2 focus:ring-gh-blue/30">
-        <option value="updated">Ordenar: mais recentes</option>
-        <option value="prio">Ordenar: maior prioridade</option>
-        <option value="progress">Ordenar: menor progresso</option>
-      </select>
+      <app-select selectId="fPrio" ariaLabel="Prioridade" [(ngModel)]="priority" selectClass="w-full rounded-md border border-border bg-gh-subtle px-2 py-1.5 focus:border-gh-blue focus:outline-none focus:ring-2 focus:ring-gh-blue/30">
+        <app-option value="">Prioridade: todas</app-option>
+        <app-option value="Alta">Alta</app-option>
+        <app-option value="Média">Média</app-option>
+        <app-option value="Baixa">Baixa</app-option>
+      </app-select>
+      <app-select selectId="fSort" ariaLabel="Ordenação" [(ngModel)]="sort" selectClass="w-full rounded-md border border-border bg-gh-subtle px-2 py-1.5 focus:border-gh-blue focus:outline-none focus:ring-2 focus:ring-gh-blue/30">
+        <app-option value="updated">Ordenar: mais recentes</app-option>
+        <app-option value="prio">Ordenar: maior prioridade</app-option>
+        <app-option value="progress">Ordenar: menor progresso</app-option>
+      </app-select>
     </div>
 
     <ul id="list" class="divide-y divide-border">

@@ -10,9 +10,12 @@ import { NgClass, DatePipe } from '@angular/common';
 import { TransferTicket } from '../../components/transfer-ticket/transfer-ticket';
 import { DEFAULT_TICKET_PRIORITY_STYLE, DEFAULT_TICKET_STATUS_STYLE, TICKET_PRIORITY_STYLES, TICKET_STATUS_STYLES } from '../../components/tickets/ticket-styles';
 import { PageHeader } from '../../components/page-header/page-header';
+import { FormsModule } from '@angular/forms';
+import { Select } from '../../components/select/select';
+import { SelectOption } from '../../components/select/select-option';
 
 @Component({
-  imports: [Container, RouterLink, NgClass, TransferTicket, DatePipe, PageHeader],
+  imports: [Container, RouterLink, NgClass, TransferTicket, DatePipe, PageHeader, FormsModule, Select, SelectOption],
   selector: 'app-dashboard',
   templateUrl: './dashboard.html',
 })
@@ -23,6 +26,8 @@ export class Dashboard {
   readonly resume = signal<MyTicketsResumeResponse | null>(null);
 
   readonly statusSelected = signal<string | number>('all');
+  priority = '';
+  sort = 'updated';
 
   readonly statusStyles = TICKET_STATUS_STYLES;
   readonly priorityStyles = TICKET_PRIORITY_STYLES;

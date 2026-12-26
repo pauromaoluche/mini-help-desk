@@ -10,9 +10,11 @@ import { TicketService } from '../../services/ticket-service';
 import { SectorService } from '../../services/sector-service';
 import { FormsModule } from '@angular/forms';
 import { TicketSummaryResponse } from '../../models/response/ticket-summary-response';
+import { Select } from '../select/select';
+import { SelectOption } from '../select/select-option';
 
 @Component({
-  imports: [Modal, FormsModule],
+  imports: [Modal, FormsModule, Select, SelectOption],
   selector: 'app-transfer-ticket',
   templateUrl: './transfer-ticket.html',
 })
@@ -42,6 +44,7 @@ export class TransferTicket {
       sectorId: ticket.sector.id,
       category: ticket.category.id,
       priority: ticket.priority.id,
+      newAssignedToId: null,
     };
 
     this.getSectors();

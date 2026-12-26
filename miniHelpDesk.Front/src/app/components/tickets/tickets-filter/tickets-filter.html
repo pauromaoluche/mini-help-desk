@@ -6,29 +6,29 @@
     aria-label="Buscar por título ou número"
     class="min-w-0 rounded-md border border-border px-3 py-1.5 focus:border-border focus:outline-none focus:ring-2 sm:col-span-2"
   />
-  <select name="priority" [(ngModel)]="filters.priority" aria-label="Prioridade" class="min-w-0 rounded-md border border-border px-2 py-1.5 focus:border-border focus:outline-none focus:ring-2">
-    <option [ngValue]="null">Prioridade: todas</option>
+  <app-select name="priority" [(ngModel)]="filters.priority" ariaLabel="Prioridade" class="min-w-0" selectClass="w-full rounded-md border border-border px-2 py-1.5 focus:border-border focus:outline-none focus:ring-2">
+    <app-option [value]="null">Prioridade: todas</app-option>
     @for (priority of filterOptions?.priorities ?? []; track priority.value) {
-      <option [ngValue]="priority.value">{{ priority.name }}</option>
+      <app-option [value]="priority.value">{{ priority.name }}</app-option>
     }
-  </select>
-    <select name="category" [(ngModel)]="filters.category" aria-label="Categoria" class="min-w-0 rounded-md border border-border px-2 py-1.5 focus:border-border focus:outline-none focus:ring-2">
-    <option [ngValue]="null">Categoria: todas</option>
+  </app-select>
+  <app-select name="category" [(ngModel)]="filters.category" ariaLabel="Categoria" class="min-w-0" selectClass="w-full rounded-md border border-border px-2 py-1.5 focus:border-border focus:outline-none focus:ring-2">
+    <app-option [value]="null">Categoria: todas</app-option>
     @for (category of filterOptions?.categories ?? []; track category.value) {
-      <option [ngValue]="category.value">{{ category.name }}</option>
+      <app-option [value]="category.value">{{ category.name }}</app-option>
     }
-  </select>
-  <select name="status" [(ngModel)]="filters.status" aria-label="Status" class="min-w-0 rounded-md border border-border px-2 py-1.5 focus:border-border focus:outline-none focus:ring-2">
-    <option [ngValue]="null">Status: todos</option>
+  </app-select>
+  <app-select name="status" [(ngModel)]="filters.status" ariaLabel="Status" class="min-w-0" selectClass="w-full rounded-md border border-border px-2 py-1.5 focus:border-border focus:outline-none focus:ring-2">
+    <app-option [value]="null">Status: todos</app-option>
     @for (status of filterOptions?.statuses ?? []; track status.value) {
-      <option [ngValue]="status.value">{{ status.name }}</option>
+      <app-option [value]="status.value">{{ status.name }}</app-option>
     }
-  </select>
-  <!--   <select aria-label="Responsável" class="min-w-0 rounded-md border border-border px-2 py-1.5 focus:border-border focus:outline-none focus:ring-2">
-    <option value="">Responsável: todos</option>
-    <option value="none">Sem responsável</option>
-    <option value="me">Atribuídos a mim</option>
-  </select> -->
+  </app-select>
+  <!--   <app-select ariaLabel="Responsável" class="min-w-0">
+    <app-option [value]="null">Responsável: todos</app-option>
+    <app-option value="none">Sem responsável</app-option>
+    <app-option value="me">Atribuídos a mim</app-option>
+  </app-select> -->
   <button type="submit" [disabled]="loading" class="rounded-md border border-border px-3 py-1.5 font-semibold transition hover:bg-neutral-50 focus:outline-none focus:ring-2 focus:ring-primary/30 disabled:cursor-not-allowed disabled:opacity-50">
     Buscar
   </button>

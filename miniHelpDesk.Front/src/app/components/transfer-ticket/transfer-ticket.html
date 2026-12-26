@@ -5,58 +5,62 @@
         <p class="text-muted">#{{ ticket.id }} {{ ticket.title }}</p>
         <div class="grid grid-cols-2 gap-4">
           <div class="col-span-2">
-            <label class="font-semibold">Setor</label>
-            <select
+            <label for="transfer-sector" class="font-semibold">Setor</label>
+            <app-select
               [(ngModel)]="transferData.sectorId"
               name="sectorId"
+              selectId="transfer-sector"
               (ngModelChange)="getUsersBySector($event)"
-              class="mt-1 w-full rounded-md border border-border bg-neutral-50 px-2 py-1.5 focus:border-gh-blue focus:outline-none focus:ring-2 focus:ring-primary"
+              selectClass="mt-1 w-full rounded-md border border-border bg-neutral-50 px-2 py-1.5 capitalize text-body focus:border-gh-blue focus:outline-none focus:ring-2 focus:ring-primary"
             >
               @for (sector of sectors(); track sector.id) {
-                <option [ngValue]="sector.id" [selected]="ticket.sector.id === sector.id" class="capitalize text-body">{{ sector.name }} {{ ticket.sector.id === sector.id ? '(Atual)' : '' }}</option>
+                <app-option [value]="sector.id">{{ sector.name }} {{ ticket.sector.id === sector.id ? '(Atual)' : '' }}</app-option>
               }
-            </select>
+            </app-select>
           </div>
           <div>
-            <label class="font-semibold">Categoria</label>
-            <select
+            <label for="transfer-category" class="font-semibold">Categoria</label>
+            <app-select
               [(ngModel)]="transferData.category"
               name="category"
-              class="mt-1 w-full rounded-md border border-border bg-neutral-50 px-2 py-1.5 focus:border-gh-blue focus:outline-none focus:ring-2 focus:ring-primary"
+              selectId="transfer-category"
+              selectClass="mt-1 w-full rounded-md border border-border bg-neutral-50 px-2 py-1.5 capitalize text-body focus:border-gh-blue focus:outline-none focus:ring-2 focus:ring-primary"
             >
               @for (category of filters()?.categories; track category.value) {
-                <option [ngValue]="category.value" [selected]="ticket.category.id === category.value" class="capitalize text-body">
+                <app-option [value]="category.value">
                   {{ category.name }} {{ ticket.category.id === category.value ? '(Atual)' : '' }}
-                </option>
+                </app-option>
               }
-            </select>
+            </app-select>
           </div>
           <div>
-            <label class="font-semibold">Prioridade</label>
-            <select
+            <label for="transfer-priority" class="font-semibold">Prioridade</label>
+            <app-select
               [(ngModel)]="transferData.priority"
               name="priority"
-              class="mt-1 w-full rounded-md border border-border bg-neutral-50 px-2 py-1.5 focus:border-gh-blue focus:outline-none focus:ring-2 focus:ring-primary"
+              selectId="transfer-priority"
+              selectClass="mt-1 w-full rounded-md border border-border bg-neutral-50 px-2 py-1.5 capitalize text-body focus:border-gh-blue focus:outline-none focus:ring-2 focus:ring-primary"
             >
               @for (priority of filters()?.priorities; track priority.value) {
-                <option [ngValue]="priority.value" [selected]="ticket.priority.id === priority.value" class="capitalize text-body">
+                <app-option [value]="priority.value">
                   {{ priority.name }} {{ ticket.priority.id === priority.value ? '(Atual)' : '' }}
-                </option>
+                </app-option>
               }
-            </select>
+            </app-select>
           </div>
           <div class="col-span-2">
-            <label class="font-semibold">Transferir para</label>
-            <select
+            <label for="transfer-user" class="font-semibold">Transferir para</label>
+            <app-select
               [(ngModel)]="transferData.newAssignedToId"
               name="newAssignedToId"
-              class="mt-1 w-full rounded-md border border-border bg-neutral-50 px-2 py-1.5 focus:border-gh-blue focus:outline-none focus:ring-2 focus:ring-primary"
+              selectId="transfer-user"
+              selectClass="mt-1 w-full rounded-md border border-border bg-neutral-50 px-2 py-1.5 capitalize text-body focus:border-gh-blue focus:outline-none focus:ring-2 focus:ring-primary"
             >
-              <option [ngValue]="null" selected class="capitalize text-body">Nenhum</option>
+              <app-option [value]="null">Nenhum</app-option>
               @for (user of users(); track user.id) {
-                <option [ngValue]="user.id" class="capitalize text-body">{{ user.name }} {{ ticket.assignedToId === user.id ? '(Atual)' : '' }}</option>
+                <app-option [value]="user.id">{{ user.name }} {{ ticket.assignedToId === user.id ? '(Atual)' : '' }}</app-option>
               }
-            </select>
+            </app-select>
           </div>
         </div>
         <label class="font-semibold">Motivo <span class="font-normal text-gh-muted">(opcional)</span></label>
