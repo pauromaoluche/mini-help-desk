@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
+using miniHelpDesk.Api.Contracts;
 using miniHelpDesk.Api.Middlewares;
 using miniHelpDesk.Application.Interfaces;
 using miniHelpDesk.Application.Mappings;
@@ -58,6 +59,12 @@ builder.Services.Configure<ApiBehaviorOptions>(options =>
                 Field = entry.Key,
                 Message = error.ErrorMessage
             }));
+
+        if (context.HttpContext.Request.Path.StartsWithSegments("/api/tickets"))
+        {
+            return new BadRequestObjectResult(ApiResponse<object>.Fail(
+                "validation_error", "Confira os dados informados.", errors));
+        }
 
         return new BadRequestObjectResult(new
         {
@@ -174,6 +181,17 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseMiddleware<ExceptionMiddleware>();
 app.UseCors("FrontPolicy");
+app.UseStatusCodePages(async statusContext =>
+{
+    var context = statusContext.HttpContext;
+    if (!context.Request.Path.StartsWithSegments("/api/tickets"))
+        return;
+
+    if (context.Response.StatusCode == StatusCodes.Status401Unauthorized)
+        await context.Response.WriteAsJsonAsync(ApiResponse<object>.Fail("unauthorized", "Faça login para acessar os chamados."));
+    else if (context.Response.StatusCode == StatusCodes.Status403Forbidden)
+        await context.Response.WriteAsJsonAsync(ApiResponse<object>.Fail("forbidden", "Você não tem permissão para realizar esta ação."));
+});
 app.UseAuthentication();
 app.UseAuthorization();
 

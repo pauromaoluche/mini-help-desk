@@ -153,6 +153,9 @@ namespace miniHelpDesk.Application.Services
         public async Task<TicketDetailResponse> GetByIdAsync(int id)
         {
             var ticket = await _ticketRepository.GetByIdAsync(id);
+            if (ticket == null)
+                throw new ApiException(404, "ticket_not_found", "Chamado não encontrado.");
+
             return _mapper.Map<TicketDetailResponse>(ticket);
         }
 
@@ -201,7 +204,7 @@ namespace miniHelpDesk.Application.Services
             await CreateHistory(ticket, oldAssignedToId, oldStatus, oldCategory, oldPriority, oldProgress, data.Comment);
             await _ticketRepository.UpdateAsync(ticket);
 
-            return _mapper.Map<TicketDetailResponse>(ticket);
+            return await GetByIdAsync(id);
         }
 
         public async Task<TicketSummaryResponse> TransferTicketAsync(int id, TransferTicketRequest data)
@@ -275,7 +278,9 @@ namespace miniHelpDesk.Application.Services
 
             await _ticketRepository.SaveChangesAsync();
 
-            return _mapper.Map<TicketSummaryResponse>(ticket);
+            var updatedTicket = await _ticketRepository.GetByIdAsync(id)
+                ?? throw new ApiException(404, "ticket_not_found", "Chamado não encontrado.");
+            return _mapper.Map<TicketSummaryResponse>(updatedTicket);
         }
 
         public async Task<TicketSummaryResponse> AssignAsync(int id)
@@ -304,7 +309,9 @@ namespace miniHelpDesk.Application.Services
             await CreateHistory(ticket, oldAssignedToId, oldStatus, oldCategory, oldPriority, ticket.Progress);
             await _ticketRepository.SaveChangesAsync();
 
-            return _mapper.Map<TicketSummaryResponse>(ticket);
+            var updatedTicket = await _ticketRepository.GetByIdAsync(id)
+                ?? throw new ApiException(404, "ticket_not_found", "Chamado não encontrado.");
+            return _mapper.Map<TicketSummaryResponse>(updatedTicket);
         }
 
         public Task<TicketFiltersResponse> GetFiltersAsync()
