@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using miniHelpDesk.Api.Contracts;
 using miniHelpDesk.Application.DTOs.Requests;
 using miniHelpDesk.Application.DTOs.Response;
 using miniHelpDesk.Application.Interfaces;
@@ -19,17 +20,17 @@ namespace miniHelpDesk.Api.Controllers
         }
 
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<UserSummaryResponse>>> GetAll()
+        public async Task<IActionResult> GetAll()
         {
             var response = await _userService.GetAllAsync();
-            return Ok(response);
+            return Ok(ApiResponse<List<UserSummaryResponse>>.Ok(response, "Usuários listados com sucesso."));
         }
 
         [HttpGet("sector/{id}")]
-        public async Task<IActionResult> GetBySector([FromRoute] int id) 
+        public async Task<IActionResult> GetBySector([FromRoute] int id)
         {
             var response = await _userService.GetBySectorAsync(id);
-            return Ok(response);
+            return Ok(ApiResponse<List<UserSummaryResponse>>.Ok(response, "Usuários do setor listados com sucesso."));
         }
 
         [HttpGet("{id}")]
@@ -38,9 +39,9 @@ namespace miniHelpDesk.Api.Controllers
             var response = await _userService.GetByIdAsync(id);
 
             if (response == null)
-                return NotFound();
+                return NotFound(ApiResponse<object>.Fail("user_not_found", "Usuário não encontrado."));
 
-            return Ok(response);
+            return Ok(ApiResponse<UserDetailResponse>.Ok(response, "Usuário encontrado com sucesso."));
         }
 
         [HttpGet("me")]
@@ -48,7 +49,10 @@ namespace miniHelpDesk.Api.Controllers
         {
             var response = await _userService.GetMeAsync();
 
-            return Ok(response);
+            if (response == null)
+                return NotFound(ApiResponse<object>.Fail("user_not_found", "Usuário não encontrado."));
+
+            return Ok(ApiResponse<UserDetailResponse>.Ok(response, "Usuário encontrado com sucesso."));
         }
 
         [Authorize(Roles = "Admin, Manager")]
@@ -57,7 +61,7 @@ namespace miniHelpDesk.Api.Controllers
         {
             var response = await _userService.CreateAsync(data);
 
-            return Ok(response);
+            return Ok(ApiResponse<UserSummaryResponse>.Ok(response, "Usuário criado com sucesso."));
         }
 
         [Authorize(Roles = "Admin, Manager")]
@@ -65,22 +69,26 @@ namespace miniHelpDesk.Api.Controllers
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] UpdateUserRequest data)
         {
             var response = await _userService.UpdateAsync(id, data);
-            return Ok(response);
+            return Ok(ApiResponse<UserSummaryResponse>.Ok(response, "Usuário atualizado com sucesso."));
         }
 
         [HttpPut("me")]
         public async Task<IActionResult> UpdateMe([FromBody] UpdateUserRequest data)
         {
             var response = await _userService.UpdateMeAsync(data);
-            return Ok(response);
+            return Ok(ApiResponse<UserSummaryResponse>.Ok(response, "Usuário atualizado com sucesso."));
         }
 
         [Authorize(Roles = "Admin, Manager")]
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete([FromRoute] int id)
         {
-            await _userService.DeleteAsync(id);
-            return NoContent();
+            var deleted = await _userService.DeleteAsync(id);
+            if (!deleted)
+                return StatusCode(StatusCodes.Status500InternalServerError,
+                    ApiResponse<object>.Fail("user_not_deleted", "Não foi possível excluir o usuário."));
+
+            return Ok(ApiResponse<bool>.Ok(deleted, "Usuário excluído com sucesso."));
         }
     }
 }

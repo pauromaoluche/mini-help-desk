@@ -37,7 +37,16 @@ namespace miniHelpDesk.Api.Middlewares
                         "invalid_assigned_filter" => "Informe 'all', 'empty' ou um identificador de usuário válido no filtro de responsável.",
                         _ => ex.Message
                     }
-                    : ex.Message;
+                    : context.Request.Path.StartsWithSegments("/api/users")
+                        ? ex.Code switch
+                        {
+                            "user_not_found" => "Usuário não encontrado.",
+                            "email_already_exists" => "Já existe um usuário com este e-mail.",
+                            "forbidden_role_assignment" => "Você não tem permissão para atribuir este perfil.",
+                            "forbidden_action" => "Você não tem permissão para realizar esta ação.",
+                            _ => ex.Message
+                        }
+                        : ex.Message;
                 var payload = ApiResponse<object>.Fail(ex.Code, message);
                 await WriteResponseAsync(context, payload);
             }
@@ -47,7 +56,8 @@ namespace miniHelpDesk.Api.Middlewares
                 context.Response.StatusCode = 500;
                 context.Response.ContentType = "application/json";
 
-                var message = context.Request.Path.StartsWithSegments("/api/tickets")
+                var message = context.Request.Path.StartsWithSegments("/api/tickets") ||
+                              context.Request.Path.StartsWithSegments("/api/users")
                     ? "Não foi possível concluir a operação. Tente novamente mais tarde."
                     : "Erro interno.";
                 var payload = ApiResponse<object>.Fail("internal_error", message);
@@ -57,7 +67,8 @@ namespace miniHelpDesk.Api.Middlewares
 
         private static Task WriteResponseAsync(HttpContext context, ApiResponse<object> payload)
         {
-            var options = context.Request.Path.StartsWithSegments("/api/tickets")
+            var options = context.Request.Path.StartsWithSegments("/api/tickets") ||
+                          context.Request.Path.StartsWithSegments("/api/users")
                 ? new JsonSerializerOptions(JsonSerializerDefaults.Web)
                 : null;
             return context.Response.WriteAsync(JsonSerializer.Serialize(payload, options));

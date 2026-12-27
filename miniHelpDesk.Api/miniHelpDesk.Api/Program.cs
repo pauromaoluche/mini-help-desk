@@ -60,7 +60,8 @@ builder.Services.Configure<ApiBehaviorOptions>(options =>
                 Message = error.ErrorMessage
             }));
 
-        if (context.HttpContext.Request.Path.StartsWithSegments("/api/tickets"))
+        if (context.HttpContext.Request.Path.StartsWithSegments("/api/tickets") ||
+            context.HttpContext.Request.Path.StartsWithSegments("/api/users"))
         {
             return new BadRequestObjectResult(ApiResponse<object>.Fail(
                 "validation_error", "Confira os dados informados.", errors));
@@ -184,11 +185,14 @@ app.UseCors("FrontPolicy");
 app.UseStatusCodePages(async statusContext =>
 {
     var context = statusContext.HttpContext;
-    if (!context.Request.Path.StartsWithSegments("/api/tickets"))
+    var isTickets = context.Request.Path.StartsWithSegments("/api/tickets");
+    var isUsers = context.Request.Path.StartsWithSegments("/api/users");
+    if (!isTickets && !isUsers)
         return;
 
     if (context.Response.StatusCode == StatusCodes.Status401Unauthorized)
-        await context.Response.WriteAsJsonAsync(ApiResponse<object>.Fail("unauthorized", "Faça login para acessar os chamados."));
+        await context.Response.WriteAsJsonAsync(ApiResponse<object>.Fail("unauthorized",
+            isTickets ? "Faça login para acessar os chamados." : "Faça login para acessar os usuários."));
     else if (context.Response.StatusCode == StatusCodes.Status403Forbidden)
         await context.Response.WriteAsJsonAsync(ApiResponse<object>.Fail("forbidden", "Você não tem permissão para realizar esta ação."));
 });
