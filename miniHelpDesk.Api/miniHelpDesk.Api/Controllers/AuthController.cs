@@ -32,5 +32,14 @@ namespace miniHelpDesk.Api.Controllers
 
             return token is null ? Unauthorized() : Ok(token);
         }
+
+        [Authorize]
+        [HttpPost("logout")]
+        public async Task<IActionResult> Logout()
+        {
+            await _authService.Logout();
+
+            return NoContent();
+        }
     }
 }

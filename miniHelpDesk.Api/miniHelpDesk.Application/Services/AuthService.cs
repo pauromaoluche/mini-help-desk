@@ -41,6 +41,12 @@ namespace miniHelpDesk.Application.Services
             };
         }
 
+        public Task Logout()
+        {
+            // JWT sessions are terminated by the client removing the token.
+            return Task.CompletedTask;
+        }
+
         public DateTime GetExpirationUtc()
         {
             var minutes = int.Parse(_configuration["Jwt:ExpirationMinutes"] ?? "60");

@@ -7,6 +7,8 @@ namespace miniHelpDesk.Application.Interfaces
     {
         Task<AuthResponse?> Auth(AuthRequest request);
 
+        Task Logout();
+
         DateTime GetExpirationUtc();
     }
 }

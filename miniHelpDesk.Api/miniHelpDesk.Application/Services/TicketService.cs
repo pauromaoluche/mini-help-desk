@@ -47,7 +47,8 @@ namespace miniHelpDesk.Application.Services
                 Category = filters.Category,
                 Priority = filters.Priority,
                 AssignedToId = assignedToId,
-                OnlyUnassigned = onlyUnassigned
+                OnlyUnassigned = onlyUnassigned,
+                SortBy = filters.SortBy
             };
 
             if (GetLoggedUserRole() != UserRoleEnum.Admin)
@@ -96,7 +97,8 @@ namespace miniHelpDesk.Application.Services
                 Status = filters.Status,
                 Category = filters.Category,
                 Priority = filters.Priority,
-                CreatedByMe = filters.CreatedByMe
+                CreatedByMe = filters.CreatedByMe,
+                SortBy = filters.SortBy
             };
 
             var tickets = await _ticketRepository.GetByUserIdAsync(userId, ticketFilter);
@@ -329,7 +331,8 @@ namespace miniHelpDesk.Application.Services
             {
                 Statuses = BuildEnumOptions<TicketStatusEnum>(),
                 Categories = BuildEnumOptions<TicketCategoryEnum>(),
-                Priorities = BuildEnumOptions<TicketPriorityEnum>()
+                Priorities = BuildEnumOptions<TicketPriorityEnum>(),
+                SortOptions = BuildEnumOptions<TicketSortEnum>()
             };
 
             return Task.FromResult(response);

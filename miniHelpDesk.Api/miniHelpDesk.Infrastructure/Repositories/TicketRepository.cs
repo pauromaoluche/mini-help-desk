@@ -1,4 +1,5 @@
 ﻿using miniHelpDesk.Core.Entities;
+using miniHelpDesk.Core.Entities.Enums;
 using miniHelpDesk.Core.Filters;
 using miniHelpDesk.Core.Interface;
 using miniHelpDesk.Infrastructure.Data;
@@ -52,7 +53,7 @@ namespace miniHelpDesk.Infrastructure.Repositories
                 query = query.Where(t => filters.Sectors.Contains(t.SectorId));
             }
 
-            return await query.ToListAsync();
+            return await ApplySort(query, filters.SortBy).ToListAsync();
         }
 
         public async Task<Ticket?> GetByIdAsync(int id)
@@ -106,7 +107,45 @@ namespace miniHelpDesk.Infrastructure.Repositories
                 query = query.Where(t => t.Title.Contains(search) || (hasId && t.Id == ticketId));
             }
 
-            return await query.ToListAsync();
+            if (filters?.SortBy == TicketSortEnum.Recent)
+            {
+                query = query.OrderByDescending(t => t.CreatedAt).ThenByDescending(t => t.Id);
+            }
+            else if (filters?.SortBy == TicketSortEnum.Oldest)
+            {
+                query = query.OrderBy(t => t.CreatedAt).ThenBy(t => t.Id);
+            }
+            else if (filters?.SortBy == TicketSortEnum.HeightPriority)
+            {
+                query = query.OrderByDescending(t => t.Priority).ThenByDescending(t => t.UpdatedAt).ThenByDescending(t => t.Id);
+            }
+            else if (filters?.SortBy == TicketSortEnum.LowPriority)
+            {
+                query = query.OrderBy(t => t.Priority).ThenByDescending(t => t.UpdatedAt).ThenByDescending(t => t.Id);
+            }
+            else if (filters?.SortBy == TicketSortEnum.HeightProgress)
+            {
+                query = query.OrderByDescending(t => t.Progress).ThenByDescending(t => t.UpdatedAt).ThenByDescending(t => t.Id);
+            }
+            else if (filters?.SortBy == TicketSortEnum.LowProgress)
+            {
+                query = query.OrderBy(t => t.Progress).ThenByDescending(t => t.UpdatedAt).ThenByDescending(t => t.Id);
+            }
+
+            return await ApplySort(query, filters?.SortBy ?? TicketSortEnum.Recent).ToListAsync();
+        }
+
+        private static IOrderedQueryable<Ticket> ApplySort(IQueryable<Ticket> query, TicketSortEnum sortBy)
+        {
+            return sortBy switch
+            {
+                TicketSortEnum.Oldest => query.OrderBy(t => t.UpdatedAt).ThenBy(t => t.Id),
+                TicketSortEnum.HeightPriority => query.OrderByDescending(t => t.Priority).ThenByDescending(t => t.UpdatedAt).ThenByDescending(t => t.Id),
+                TicketSortEnum.LowPriority => query.OrderBy(t => t.Priority).ThenByDescending(t => t.UpdatedAt).ThenByDescending(t => t.Id),
+                TicketSortEnum.HeightProgress => query.OrderByDescending(t => t.Progress).ThenByDescending(t => t.UpdatedAt).ThenByDescending(t => t.Id),
+                TicketSortEnum.LowProgress => query.OrderBy(t => t.Progress).ThenByDescending(t => t.UpdatedAt).ThenByDescending(t => t.Id),
+                _ => query.OrderByDescending(t => t.UpdatedAt).ThenByDescending(t => t.Id)
+            };
         }
 
         public async Task<Ticket> CreateAsync(Ticket ticket)

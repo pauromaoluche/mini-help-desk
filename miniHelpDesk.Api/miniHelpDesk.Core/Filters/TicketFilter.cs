@@ -18,5 +18,7 @@ namespace miniHelpDesk.Core.Filters
         public List<int> Sectors { get; set; } = new List<int>();
 
         public bool CreatedByMe { get; set; } = false;
+
+        public TicketSortEnum SortBy { get; set; } = TicketSortEnum.Recent;
     }
 }

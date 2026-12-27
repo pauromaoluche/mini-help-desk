@@ -16,5 +16,7 @@ namespace miniHelpDesk.Application.DTOs.Requests
         public int? SectorId { get; set; }
 
         public bool CreatedByMe { get; set; } = false;
+
+        public TicketSortEnum SortBy { get; set; } = TicketSortEnum.Recent;
     }
 }
