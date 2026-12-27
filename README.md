@@ -49,17 +49,8 @@ npm start
 
 Abra `http://localhost:4200`.
 
-## Testes
+## Sobre o projeto
 
-Backend:
+Foi bem legal desenvolver esse projeto. Tentei usar o mínimo de IA possível, porque o foco era aprender e entender o que eu estava fazendo. Aprendi bastante coisa de .NET, principalmente sobre como organizar a API, e ainda mais de Angular, trabalhando com componentes, formulários e a comunicação com o backend.
 
-```bash
-dotnet test miniHelpDesk.Api/miniHelpDesk.Api.slnx
-```
-
-Frontend:
-
-```bash
-cd miniHelpDesk.Front
-npm test -- --watch=false
-```
+Também foi legal ver as duas partes funcionando juntas e entender melhor como funciona o .NET e o Angular juntos. Ainda tem coisas que quero melhorar, mas gostei de acompanhar o projeto saindo do papel e ficando cada vez mais completo.
