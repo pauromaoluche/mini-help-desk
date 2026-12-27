@@ -5,6 +5,7 @@ import { TicketFiltersResponse } from '../../models/response/ticket-filters-resp
 import { Container } from '../../components/container/container';
 import { TicketFilterRequest } from '../../models/request/ticket-filter-request';
 import { TicketSummaryResponse } from '../../models/response/ticket-summary-response';
+import { CLOSED_TICKET_STATUS } from '../../models/ticket-status';
 import { TicketService } from '../../services/ticket-service';
 import { RouterLink } from '@angular/router';
 import { MyTicketsResumeResponse } from '../../models/response/my-tickets-resume-response';
@@ -99,6 +100,10 @@ export class Dashboard implements OnDestroy {
 
   dateTime(date: Date | string): string {
     return date instanceof Date ? date.toISOString() : date;
+  }
+
+  isClosed(ticket: TicketSummaryResponse): boolean {
+    return ticket.status.id === CLOSED_TICKET_STATUS;
   }
 
   setCreatedByMe(createdByMe: boolean): void {

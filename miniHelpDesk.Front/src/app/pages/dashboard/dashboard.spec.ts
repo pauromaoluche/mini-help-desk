@@ -76,6 +76,34 @@ describe('Dashboard ticket actions', () => {
     expect(row.textContent).not.toContain('Responsável');
   });
 
+  it('shows only a view action for closed assigned tickets', async () => {
+    const closed = { ...ticket(1, 'Chamado fechado'), status: { id: 5, name: 'Fechada' } };
+    const open = ticket(2, 'Chamado aberto');
+    await TestBed.configureTestingModule({
+      imports: [Dashboard],
+      providers: [
+        provideRouter([]),
+        provideHttpClient(),
+        { provide: TicketService, useValue: {
+          getMyTickets: () => of([closed, open]),
+          getTicketsFilters: () => of({ categories: [], priorities: [], statuses: [], sortOptions: [] }),
+          getMyTicketResume: () => of(null),
+        } },
+      ],
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(Dashboard);
+    await fixture.whenStable();
+    const element: HTMLElement = fixture.nativeElement;
+    const rows = element.querySelectorAll<HTMLElement>('#list > li');
+    expect(rows[0].textContent).not.toContain('Transferir');
+    expect(rows[0].textContent).not.toContain('Atualizar');
+    expect(rows[0].querySelector('a[href="/ticket/1"]')?.textContent).toContain('Chamado fechado');
+    expect(rows[0].textContent).toContain('Visualizar');
+    expect(rows[1].textContent).toContain('Transferir');
+    expect(rows[1].textContent).toContain('Atualizar');
+  });
+
   it('searches by text or ID while keeping the selected status and view', async () => {
     const getMyTickets = vi.fn().mockReturnValue(of([]));
     await TestBed.configureTestingModule({

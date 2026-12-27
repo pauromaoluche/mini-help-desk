@@ -201,6 +201,7 @@ namespace miniHelpDesk.Application.Services
             if (ticket == null)
                 throw new ApiException(404, "ticket_not_found", "Ticket not found.");
 
+            EnsureTicketIsOpen(ticket);
             var oldStatus = ticket.Status;
             var oldCategory = ticket.Category;
             var oldPriority = ticket.Priority;
@@ -225,6 +226,7 @@ namespace miniHelpDesk.Application.Services
             if (ticket == null)
                 throw new ApiException(404, "ticket_not_found", "Ticket not found.");
 
+            EnsureTicketIsOpen(ticket);
             var oldCategory = ticket.Category;
             var oldPriority = ticket.Priority;
 
@@ -301,6 +303,7 @@ namespace miniHelpDesk.Application.Services
             if (ticket == null)
                 throw new ApiException(404, "ticket_not_found", "Ticket not found.");
 
+            EnsureTicketIsOpen(ticket);
             if (ticket.AssignedToId != null)
                 throw new ApiException(400, "ticket_already_assigned", "Ticket is already assigned.");
 
@@ -360,6 +363,12 @@ namespace miniHelpDesk.Application.Services
         public Task SaveChangesAsync()
         {
             return _ticketRepository.SaveChangesAsync();
+        }
+
+        private static void EnsureTicketIsOpen(Ticket ticket)
+        {
+            if (ticket.IsClosed)
+                throw new ApiException(409, "ticket_closed", "Este chamado está fechado e não pode ser alterado.");
         }
 
         private async Task CreateHistory(

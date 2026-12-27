@@ -34,6 +34,7 @@ namespace miniHelpDesk.Api.Middlewares
                         "sector_not_found" => "Setor não encontrado.",
                         "ticket_not_updated" => "Nenhuma alteração foi feita no chamado.",
                         "ticket_already_assigned" => "O chamado já está atribuído.",
+                        "ticket_closed" => "Este chamado está fechado e não pode ser alterado.",
                         "invalid_assigned_filter" => "Informe 'all', 'empty' ou um identificador de usuário válido no filtro de responsável.",
                         _ => ex.Message
                     }

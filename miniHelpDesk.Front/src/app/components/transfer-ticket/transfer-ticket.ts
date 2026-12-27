@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Output, ViewChild, signal } from '@angular/core';
+import { Component, EventEmitter, inject, Output, ViewChild, signal } from '@angular/core';
 import { TransferTicket as TransferTicketData } from '../../models/request/transfer-ticket';
 import { Modal } from '../modal/modal';
 import { TicketDetailResponse } from '../../models/response/ticket-detail-response';
@@ -12,6 +12,9 @@ import { FormsModule } from '@angular/forms';
 import { TicketSummaryResponse } from '../../models/response/ticket-summary-response';
 import { Select } from '../select/select';
 import { SelectOption } from '../select/select-option';
+import { CLOSED_TICKET_STATUS } from '../../models/ticket-status';
+import { apiErrorMessage } from '../../models/response/api-response';
+import { ToastService } from '../../services/toast-service';
 
 @Component({
   imports: [Modal, FormsModule, Select, SelectOption],
@@ -22,6 +25,7 @@ export class TransferTicket {
   readonly ticket = signal<TicketDetailResponse | TicketSummaryResponse | null>(null);
   @Output() transferred = new EventEmitter<void>();
   @ViewChild('openTransferModal') private modal!: Modal;
+  private readonly toast = inject(ToastService);
 
   readonly sectors = signal<SectorSummaryResponse[]>([]);
   readonly users = signal<UserSummaryResponse[]>([]);
@@ -37,6 +41,10 @@ export class TransferTicket {
 
   open(ticket: TicketDetailResponse | TicketSummaryResponse | null): void {
     if (!ticket) return;
+    if (ticket.status.id === CLOSED_TICKET_STATUS) {
+      this.toast.warning('Este chamado está fechado e não pode ser alterado.');
+      return;
+    }
 
     this.ticket.set(ticket);
 
@@ -86,6 +94,10 @@ export class TransferTicket {
   transferTicket(): void {
     const ticket = this.ticket();
     if (!ticket) return;
+    if (ticket.status.id === CLOSED_TICKET_STATUS) {
+      this.toast.warning('Este chamado está fechado e não pode ser alterado.');
+      return;
+    }
 
     this.ticketService.transferTicket(ticket.id, this.transferData).subscribe({
       next: () => {
@@ -94,7 +106,7 @@ export class TransferTicket {
         this.modal.close();
         this.transferred.emit();
       },
-      error: (error) => console.error('Erro ao transferir chamado:', error),
+      error: (error) => this.toast.error(apiErrorMessage(error, 'Não foi possível transferir o chamado. Tente novamente.')),
     });
   }
 }

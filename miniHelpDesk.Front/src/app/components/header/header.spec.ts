@@ -70,6 +70,7 @@ describe('Header', () => {
     expect(menu.hidden).toBe(true);
     expect(avatar.getAttribute('aria-expanded')).toBe('false');
     expect(logout).not.toHaveBeenCalled();
+    avatar.focus();
     avatar.click();
     await fixture.whenStable();
     expect(menu.hidden).toBe(false);
@@ -78,7 +79,7 @@ describe('Header', () => {
     expect(items[0].textContent?.trim()).toBe('Perfil');
     expect(items[0].getAttribute('href')).toBe('/perfil');
     expect(logoutButton.textContent?.trim()).toBe('Sair');
-    expect(document.activeElement).toBe(items[0]);
+    expect(document.activeElement).toBe(avatar);
 
     logoutButton.click();
     await fixture.whenStable();
@@ -131,7 +132,7 @@ describe('Header', () => {
     expect(menu.hidden).toBe(true);
   });
 
-  it('supports keyboard opening, Escape and tabbing out of the menu', async () => {
+  it('keeps native keyboard navigation and closes with Escape or when focus leaves', async () => {
     getMe.mockReturnValue(of(user('Maria Silva')));
     const fixture = TestBed.createComponent(Header);
     await fixture.whenStable();
@@ -143,15 +144,13 @@ describe('Header', () => {
     const press = (element: HTMLElement, key: string) => element.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
 
     avatar.focus();
-    press(avatar, 'ArrowDown');
+    avatar.click();
     await fixture.whenStable();
     expect(menu.hidden).toBe(false);
-    expect(document.activeElement).toBe(profile);
+    expect(document.activeElement).toBe(avatar);
 
-    press(profile, 'ArrowDown');
-    await fixture.whenStable();
-    expect(document.activeElement).toBe(logoutButton);
-    press(logoutButton, 'ArrowDown');
+    profile.focus();
+    expect(press(profile, 'ArrowDown')).toBe(true);
     await fixture.whenStable();
     expect(document.activeElement).toBe(profile);
     press(profile, 'Escape');
@@ -159,15 +158,12 @@ describe('Header', () => {
     expect(menu.hidden).toBe(true);
     expect(document.activeElement).toBe(avatar);
 
-    press(avatar, 'ArrowUp');
+    avatar.click();
     await fixture.whenStable();
     expect(menu.hidden).toBe(false);
-    expect(document.activeElement).toBe(logoutButton);
-
-    press(logoutButton, 'Home');
-    await fixture.whenStable();
-    expect(document.activeElement).toBe(profile);
-    press(logoutButton, 'Tab');
+    logoutButton.focus();
+    expect(press(logoutButton, 'Tab')).toBe(true);
+    logoutButton.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: document.body }));
     await fixture.whenStable();
     expect(menu.hidden).toBe(true);
   });

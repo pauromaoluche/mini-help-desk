@@ -14,8 +14,10 @@
           <div class="flex flex-wrap items-start justify-between gap-3">
             <h2 class="min-w-0 font-semibold">{{ ticket()?.title }}</h2>
             <div class="flex flex-wrap gap-2">
-              <app-button (click)="assignTicket()" [disabled]="!ticket() || ticket()?.assignedToId != null || assigning()" title="Assinar ticket">Assinar ticket</app-button>
-              <app-button [disabled]="!ticket() || !canTransferTicket()" (click)="transferModal.open(ticket())" title="Encaminhar ticket">Encaminhar</app-button>
+              @if (!isClosed()) {
+                <app-button (click)="assignTicket()" [disabled]="!ticket() || ticket()?.assignedToId != null || assigning()" title="Assinar ticket">Assinar ticket</app-button>
+                <app-button [disabled]="!ticket() || !canTransferTicket()" (click)="transferModal.open(ticket())" title="Encaminhar ticket">Encaminhar</app-button>
+              }
               <app-button (click)="historyModal.toggle()" title="Ver histórico do ticket">Ver Histórico</app-button>
             </div>
           </div>
@@ -54,9 +56,11 @@
       <section class="overflow-hidden rounded-xl border border-border bg-surface">
         <div class="border-b border-border px-5 py-4">
           <h2 class="font-semibold">Atualizar atendimento</h2>
-          <p class="mt-1 text-xs text-muted">Altere o progresso e os detalhes do ticket.</p>
+          <p class="mt-1 text-xs text-muted">{{ isClosed() ? 'Consulte os detalhes do atendimento.' : 'Altere o progresso e os detalhes do ticket.' }}</p>
         </div>
-        @if (!canUpdateProgress()) {
+        @if (isClosed()) {
+          <p class="mx-5 mt-5 rounded-lg border border-border bg-neutral-50 px-4 py-3 text-sm text-muted-dark">Este chamado está fechado e não pode ser alterado.</p>
+        } @else if (!canUpdateProgress()) {
           <p class="mx-5 mt-5 rounded-lg border border-border bg-neutral-50 px-4 py-3 text-sm text-muted-dark">Você só pode alterar este atendimento se estiver vinculado a ele.</p>
         }
         <form id="form" (ngSubmit)="updateProgress()">
@@ -81,6 +85,7 @@
                 </div>
                 <div class="mt-2 h-2 overflow-hidden rounded-full bg-gh-border/60"><div id="bar" class="h-full transition-all bg-gh-green"></div></div>
                 <input id="progress" type="range" [(ngModel)]="updateProgressData.progress" name="progress" min="0" max="100" step="1" class="mt-2 w-full" />
+                @if (!isClosed()) {
                 <div class="mt-1 flex gap-1.5">
                   <app-button (click)="updateProgressData.progress = 0" [variant]="updateProgressData.progress >= 0 ? 'primary' : 'neutral'" class="w-full">0%</app-button>
                   <app-button (click)="updateProgressData.progress = 25" [variant]="updateProgressData.progress >= 25 ? 'primary' : 'neutral'" class="w-full">25%</app-button>
@@ -88,6 +93,7 @@
                   <app-button (click)="updateProgressData.progress = 75" [variant]="updateProgressData.progress >= 75 ? 'primary' : 'neutral'" class="w-full">75%</app-button>
                   <app-button (click)="updateProgressData.progress = 100" [variant]="updateProgressData.progress >= 100 ? 'primary' : 'neutral'" class="w-full">100%</app-button>
                 </div>
+                }
                 <p id="hint" class="mt-1 hidden text-xs text-gh-muted"></p>
               </div>
 
@@ -134,8 +140,9 @@
             <div class="flex items-center justify-between gap-2 border-t border-border px-4 py-3">
               <span id="dirty" class="hidden text-xs text-gh-muted">Alterações não salvas</span>
               <div class="ml-auto flex gap-2">
-                <app-button>Desfazer</app-button>
-                <app-button variant="primary" type="submit" [disabled]="updating()">Salvar</app-button>
+                @if (!isClosed()) {
+                  <app-button variant="primary" type="submit" [disabled]="updating()">Salvar</app-button>
+                }
               </div>
             </div>
           </fieldset>

@@ -17,6 +17,7 @@ namespace miniHelpDesk.Core.Entities
         public Sector Sector { get; private set; } = null!;
         public int Progress { get; private set; } = 0;
         public List<TicketHistory> History { get; private set; } = [];
+        public bool IsClosed => Status == TicketStatusEnum.Closed;
 
         private Ticket() { }
 
@@ -42,7 +43,7 @@ namespace miniHelpDesk.Core.Entities
 
         public bool UpdateStatus(TicketStatusEnum? status)
         {
-            if (!status.HasValue || Status == status.Value)
+            if (IsClosed || !status.HasValue || Status == status.Value)
                 return false;
 
             Status = status.Value;
@@ -51,7 +52,7 @@ namespace miniHelpDesk.Core.Entities
 
         public bool UpdateCategory(TicketCategoryEnum? category)
         {
-            if (!category.HasValue || Category == category.Value)
+            if (IsClosed || !category.HasValue || Category == category.Value)
                 return false;
             Category = category.Value;
             return true;
@@ -59,7 +60,7 @@ namespace miniHelpDesk.Core.Entities
 
         public bool AssignTo(int? assignedToId)
         {
-            if (AssignedToId == assignedToId)
+            if (IsClosed || AssignedToId == assignedToId)
                 return false;
 
             AssignedToId = assignedToId;
@@ -68,7 +69,7 @@ namespace miniHelpDesk.Core.Entities
 
         public bool UpdatePriority(TicketPriorityEnum? priority)
         {
-            if (!priority.HasValue || Priority == priority.Value)
+            if (IsClosed || !priority.HasValue || Priority == priority.Value)
                 return false;
             Priority = priority.Value;
             return true;
@@ -76,7 +77,7 @@ namespace miniHelpDesk.Core.Entities
 
         public bool UpdateSector(int? sectorId)
         {
-            if (!sectorId.HasValue || SectorId == sectorId.Value)
+            if (IsClosed || !sectorId.HasValue || SectorId == sectorId.Value)
                 return false;
 
             SectorId = sectorId.Value;
@@ -85,7 +86,7 @@ namespace miniHelpDesk.Core.Entities
 
         public bool UpdateProgress(int progress)
         {
-            if (progress < 0 || progress > 100 || Progress == progress)
+            if (IsClosed || progress < 0 || progress > 100 || Progress == progress)
                 return false;
             Progress = progress;
             return true;
@@ -100,18 +101,20 @@ namespace miniHelpDesk.Core.Entities
             int? progress = null
             )
         {
+                if (IsClosed) return false;
+
             var finalStatus = status ?? Status;
             var finalCategory = category ?? Category;
             var finalPriority = priority ?? Priority;
             var finalSectorId = sectorId ?? SectorId;
             var finalProgress = progress ?? Progress;
 
-            var statusUpdated = UpdateStatus(finalStatus);
             var categoryUpdated = UpdateCategory(finalCategory);
             var priorityUpdated = UpdatePriority(finalPriority);
             var sectorUpdated = UpdateSector(finalSectorId);
             var progressUpdated = UpdateProgress(finalProgress);
             var assignedToUpdated = AssignTo(assignedToId);
+            var statusUpdated = UpdateStatus(finalStatus);
 
             return statusUpdated || categoryUpdated || priorityUpdated || sectorUpdated || progressUpdated || assignedToUpdated;
         }

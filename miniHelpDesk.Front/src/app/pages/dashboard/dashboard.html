@@ -184,11 +184,13 @@
           </div>
           @if (!createdByMe()) {
             <div class="flex flex-wrap gap-2 sm:col-span-2 lg:col-span-3 lg:items-center lg:justify-end">
-              <button type="button" (click)="transferModal.open(ticket)" class="whitespace-nowrap rounded-md border border-border bg-neutral-50 px-3 py-1 text-xs font-medium hover:bg-white">
-                Transferir
-              </button>
+              @if (!isClosed(ticket)) {
+                <button type="button" (click)="transferModal.open(ticket)" class="whitespace-nowrap rounded-md border border-border bg-neutral-50 px-3 py-1 text-xs font-medium hover:bg-white">
+                  Transferir
+                </button>
+              }
               <a [routerLink]="['/ticket', ticket.id]" class="whitespace-nowrap rounded-md border border-primary bg-primary px-3 py-1 text-xs font-medium text-primary-foreground hover:bg-primary/80"
-                >Atualizar</a
+                >{{ isClosed(ticket) ? 'Visualizar' : 'Atualizar' }}</a
               >
             </div>
           }

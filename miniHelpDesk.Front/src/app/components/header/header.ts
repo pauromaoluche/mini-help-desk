@@ -1,4 +1,4 @@
-import { afterNextRender, Component, computed, DestroyRef, ElementRef, inject, Injector, signal, viewChild } from '@angular/core';
+import { Component, computed, DestroyRef, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AuthService } from '../../services/auth-service';
@@ -16,13 +16,10 @@ export class Header {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly injector = inject(Injector);
   private readonly userName = signal('');
   private readonly failed = signal(false);
   private readonly userMenu = viewChild.required<ElementRef<HTMLElement>>('userMenu');
   private readonly avatarButton = viewChild.required<ElementRef<HTMLButtonElement>>('avatarButton');
-  private readonly profileItem = viewChild.required<Button>('profileItem');
-  private readonly logoutButton = viewChild.required<Button>('logoutButton');
 
   readonly menuOpen = signal(false);
 
@@ -38,11 +35,7 @@ export class Header {
   readonly userLabel = computed(() => this.userName() || (this.failed() ? 'Não foi possível carregar o usuário' : 'Usuário atual'));
 
   toggleMenu(): void {
-    if (this.menuOpen()) {
-      this.closeMenu();
-    } else {
-      this.openMenu('first');
-    }
+    this.menuOpen.update((open) => !open);
   }
 
   closeMenu(): void {
@@ -62,32 +55,11 @@ export class Header {
   }
 
   onMenuKeydown(event: KeyboardEvent): void {
-    switch (event.key) {
-      case 'Escape':
-        if (this.menuOpen()) {
-          event.preventDefault();
-          event.stopPropagation();
-          this.closeMenu();
-          this.avatarButton().nativeElement.focus();
-        }
-        break;
-      case 'ArrowDown':
-      case 'ArrowUp':
-        event.preventDefault();
-        if (this.menuOpen() && event.target !== this.avatarButton().nativeElement) {
-          this.focusMenuItem(event.key === 'ArrowDown' ? 'next' : 'previous');
-        } else {
-          this.openMenu(event.key === 'ArrowDown' ? 'first' : 'last');
-        }
-        break;
-      case 'Home':
-      case 'End':
-        event.preventDefault();
-        this.openMenu(event.key === 'Home' ? 'first' : 'last');
-        break;
-      case 'Tab':
-        this.closeMenu();
-        break;
+    if (event.key === 'Escape' && this.menuOpen()) {
+      event.preventDefault();
+      event.stopPropagation();
+      this.closeMenu();
+      this.avatarButton().nativeElement.focus();
     }
   }
 
@@ -95,24 +67,6 @@ export class Header {
     this.closeMenu();
     this.authService.logout();
     void this.router.navigateByUrl('/login');
-  }
-
-  private openMenu(position: 'first' | 'last'): void {
-    this.menuOpen.set(true);
-    afterNextRender(() => {
-      if (this.menuOpen()) {
-        this.focusMenuItem(position);
-      }
-    }, { injector: this.injector });
-  }
-
-  private focusMenuItem(position: 'first' | 'last' | 'next' | 'previous'): void {
-    const items = [this.profileItem(), this.logoutButton()];
-    const controls = Array.from(this.userMenu().nativeElement.querySelectorAll('#user-menu a, #user-menu button'));
-    const currentIndex = controls.findIndex((control) => control === document.activeElement);
-    const index = position === 'first' ? 0 : position === 'last' ? items.length - 1
-      : position === 'next' ? (currentIndex + 1) % items.length : (currentIndex - 1 + items.length) % items.length;
-    items[index].focus();
   }
 
   ngOnInit(): void {

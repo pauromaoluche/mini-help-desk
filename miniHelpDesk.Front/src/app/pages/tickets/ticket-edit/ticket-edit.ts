@@ -7,6 +7,7 @@ import { Container } from '../../../components/container/container';
 import { Modal } from '../../../components/modal/modal';
 import { Button } from '../../../components/button/button';
 import { TicketDetailResponse } from '../../../models/response/ticket-detail-response';
+import { CLOSED_TICKET_STATUS } from '../../../models/ticket-status';
 import { AuthorizationService } from '../../../services/authorization-service';
 import { TransferTicket as TransferTicketComponent } from '../../../components/transfer-ticket/transfer-ticket';
 import { TicketFiltersResponse } from '../../../models/response/ticket-filters-response';
@@ -95,15 +96,23 @@ export class TicketEdit {
   }
 
   canTransferTicket(): boolean {
-    return this.authorizationService.canTransferTicket(this.ticket()?.assignedToId);
+    return !this.isClosed() && this.authorizationService.canTransferTicket(this.ticket()?.assignedToId);
   }
 
   canUpdateProgress(): boolean {
-    return this.authorizationService.canUpdateProgress(this.ticket()?.assignedToId);
+    return !this.isClosed() && this.authorizationService.canUpdateProgress(this.ticket()?.assignedToId);
+  }
+
+  isClosed(): boolean {
+    return this.ticket()?.status.id === CLOSED_TICKET_STATUS;
   }
 
   assignTicket(): void {
     if (!this.ticketId || this.assigning()) return;
+    if (this.isClosed()) {
+      this.toast.warning('Este chamado está fechado e não pode ser alterado.');
+      return;
+    }
 
     this.assigning.set(true);
     this.ticketService.assignTicket(this.ticketId).pipe(finalize(() => this.assigning.set(false))).subscribe({
@@ -119,6 +128,11 @@ export class TicketEdit {
 
   updateProgress(): void {
     if (!this.ticketId || !this.updateProgressData || this.updating()) return;
+
+    if (this.isClosed()) {
+      this.toast.warning('Este chamado está fechado e não pode ser alterado.');
+      return;
+    }
 
     if (!this.canUpdateProgress()) {
       this.toast.warning('Você não tem permissão para atualizar o progresso deste chamado.');

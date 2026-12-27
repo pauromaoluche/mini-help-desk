@@ -3,4 +3,5 @@
   <Project Path="miniHelpDesk.Application/miniHelpDesk.Application.csproj" />
   <Project Path="miniHelpDesk.Core/miniHelpDesk.Core.csproj" />
   <Project Path="miniHelpDesk.Infrastructure/miniHelpDesk.Infrastructure.csproj" />
+  <Project Path="miniHelpDesk.Tests/miniHelpDesk.Tests.csproj" />
 </Solution>

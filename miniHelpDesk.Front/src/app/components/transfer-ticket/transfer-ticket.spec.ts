@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
+import { vi } from 'vitest';
 import { TicketSummaryResponse } from '../../models/response/ticket-summary-response';
 import { SectorService } from '../../services/sector-service';
 import { TicketService } from '../../services/ticket-service';
@@ -72,5 +73,26 @@ describe('TransferTicket', () => {
     buttons[1].click();
     await fixture.whenStable();
     expect(element.querySelector('[role="dialog"] form')?.textContent).toContain('#2 Segundo ticket');
+  });
+
+  it('does not open or transfer a closed ticket', async () => {
+    const transferTicket = vi.fn();
+    await TestBed.configureTestingModule({
+      imports: [TransferTicket],
+      providers: [
+        { provide: TicketService, useValue: { transferTicket } },
+        { provide: SectorService, useValue: {} },
+        { provide: UserService, useValue: {} },
+      ],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(TransferTicket);
+    await fixture.whenStable();
+    const closed = { ...new TestHost().firstTicket, status: { id: 5, name: 'Fechada' } };
+
+    fixture.componentInstance.open(closed);
+    expect(fixture.nativeElement.querySelector('[role="dialog"]')).toBeNull();
+    fixture.componentInstance.ticket.set(closed);
+    fixture.componentInstance.transferTicket();
+    expect(transferTicket).not.toHaveBeenCalled();
   });
 });
