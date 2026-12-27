@@ -1,0 +1,76 @@
+<app-container>
+  <app-page-header title="Meu perfil" subtitle="Veja e edite suas informações pessoais." [breadcrumb]="[{ label: 'Meu perfil', url: '/perfil' }]" />
+
+  @if (loading()) {
+    <p role="status" class="rounded-xl border border-border bg-surface px-5 py-12 text-center text-sm text-muted">Carregando perfil...</p>
+  } @else if (profile(); as user) {
+  <div class="grid gap-5 lg:grid-cols-3">
+    <section class="rounded-xl border border-border bg-surface p-5">
+      <div class="flex flex-col items-center text-center">
+        <div aria-hidden="true" class="flex size-20 items-center justify-center rounded-full border border-primary/20 bg-primary/10 text-xl font-semibold text-primary">{{ initials() }}</div>
+        <h2 class="mt-4 text-lg font-semibold">{{ user.name }}</h2>
+        <p class="mt-1 break-all text-sm text-muted">{{ user.email }}</p>
+        <span class="mt-3 rounded-full bg-neutral-100 px-3 py-1 text-xs font-medium text-muted-dark">{{ roleLabel(user.role) }}</span>
+      </div>
+      <dl class="mt-6 space-y-4 border-t border-border pt-5 text-sm">
+        <div>
+          <dt class="font-medium">Setores</dt>
+          <dd class="mt-2 flex flex-wrap gap-2">
+            @for (sector of user.sectors; track sector.id) {
+              <span class="rounded-md border border-border px-2 py-1 text-xs text-muted-dark">{{ sector.name }}</span>
+            } @empty {
+              <span class="text-xs text-muted">Nenhum setor vinculado.</span>
+            }
+          </dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="overflow-hidden rounded-xl border border-border bg-surface lg:col-span-2">
+      <div class="border-b border-border px-5 py-4">
+        <h2 class="font-semibold">Informações pessoais</h2>
+        <p class="mt-1 text-xs text-muted">Atualize seu nome e e-mail. Seu perfil de acesso e seus setores são somente leitura.</p>
+      </div>
+      <form [formGroup]="form" (ngSubmit)="save()">
+        <div class="space-y-5 p-5">
+          <div>
+            <label for="profile-name" class="font-medium">Nome</label>
+            <input id="profile-name" type="text" autocomplete="name" formControlName="name" maxlength="100" (input)="saved.set(false)"
+              [attr.aria-invalid]="form.controls.name.touched && form.controls.name.invalid"
+              [attr.aria-describedby]="form.controls.name.touched && form.controls.name.invalid ? 'profile-name-error' : null"
+              class="mt-1 w-full rounded-md border border-border bg-neutral-50 px-3 py-2 focus:border-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/30" />
+            @if (form.controls.name.touched && form.controls.name.invalid) {
+              <p id="profile-name-error" class="mt-1 text-sm text-red-600">Informe um nome entre 3 e 100 caracteres.</p>
+            }
+          </div>
+          <div>
+            <label for="profile-email" class="font-medium">E-mail</label>
+            <input id="profile-email" type="email" autocomplete="email" formControlName="email" (input)="saved.set(false)"
+              [attr.aria-invalid]="form.controls.email.touched && form.controls.email.invalid"
+              [attr.aria-describedby]="form.controls.email.touched && form.controls.email.invalid ? 'profile-email-error' : null"
+              class="mt-1 w-full rounded-md border border-border bg-neutral-50 px-3 py-2 focus:border-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/30" />
+            @if (form.controls.email.touched && form.controls.email.invalid) {
+              <p id="profile-email-error" class="mt-1 text-sm text-red-600">Informe um e-mail válido.</p>
+            }
+          </div>
+          @if (saved()) {
+            <p role="status" class="text-sm text-primary">Alterações salvas com sucesso.</p>
+          }
+          @if (error()) {
+            <p role="alert" class="text-sm text-red-600">{{ error() }}</p>
+          }
+        </div>
+        <div class="flex flex-wrap justify-end gap-2 border-t border-border px-5 py-4">
+          <app-button type="button" [disabled]="saving()" (click)="cancel()">Cancelar</app-button>
+          <app-button type="submit" variant="primary" [disabled]="saving()">{{ saving() ? 'Salvando...' : 'Salvar alterações' }}</app-button>
+        </div>
+      </form>
+    </section>
+  </div>
+  } @else {
+    <div role="alert" class="rounded-xl border border-border bg-surface px-5 py-12 text-center text-sm text-red-600">
+      <p>{{ error() }}</p>
+      <app-button class="mt-4" (click)="loadProfile()">Tentar novamente</app-button>
+    </div>
+  }
+</app-container>

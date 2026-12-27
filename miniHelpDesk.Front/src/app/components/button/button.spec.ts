@@ -1,5 +1,7 @@
 import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter, Router } from '@angular/router';
+import { vi } from 'vitest';
 import { Button } from './button';
 
 @Component({
@@ -15,6 +17,7 @@ describe('Button', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [Button],
+      providers: [provideRouter([])],
     }).compileComponents();
 
     fixture = TestBed.createComponent(Button);
@@ -33,7 +36,7 @@ describe('Button', () => {
     expect(button.type).toBe('button');
     expect(button.classList.contains('bg-white')).toBe(true);
     expect(button.classList.contains('text-body')).toBe(true);
-    expect(button.classList.contains('h-12')).toBe(true);
+    expect(button.classList.contains('h-9')).toBe(true);
     expect(button.disabled).toBe(false);
   });
 
@@ -47,7 +50,7 @@ describe('Button', () => {
 
     expect(button.classList.contains('bg-primary')).toBe(true);
     expect(button.classList.contains('text-primary-foreground')).toBe(true);
-    expect(button.classList.contains('h-14')).toBe(true);
+    expect(button.classList.contains('h-12')).toBe(true);
     expect(button.classList.contains('bg-white')).toBe(false);
     expect(button.type).toBe('submit');
     expect(button.disabled).toBe(true);
@@ -55,7 +58,7 @@ describe('Button', () => {
     fixture.componentRef.setInput('size', 'sm');
     fixture.componentRef.setInput('disabled', false);
     fixture.detectChanges();
-    expect(button.classList.contains('h-9')).toBe(true);
+    expect(button.classList.contains('h-7')).toBe(true);
     expect(button.disabled).toBe(false);
   });
 
@@ -65,8 +68,41 @@ describe('Button', () => {
     const button: HTMLButtonElement = host.nativeElement.querySelector('button');
 
     expect(button.textContent?.trim()).toBe('Assinar ticket');
-    expect(button.classList.contains('h-9')).toBe(true);
+    expect(button.classList.contains('h-7')).toBe(true);
     expect(button.disabled).toBe(true);
     expect(button.title).toBe('Indisponível');
+  });
+
+  it('renders an Angular link and focuses the native control', () => {
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    fixture.componentRef.setInput('routerLink', '/perfil');
+    fixture.componentRef.setInput('title', 'Perfil');
+    fixture.detectChanges();
+    const link = fixture.nativeElement.querySelector('a') as HTMLAnchorElement;
+
+    expect(link.getAttribute('href')).toBe('/perfil');
+    expect(link.getAttribute('role')).toBeNull();
+    expect(link.getAttribute('tabindex')).toBeNull();
+    expect(link.title).toBe('Perfil');
+    component.focus();
+    expect(document.activeElement).toBe(link);
+    link.click();
+    expect(navigate.mock.calls[0]?.[0].toString()).toBe('/perfil');
+    expect(fixture.nativeElement.querySelector('button')).toBeNull();
+  });
+
+  it('supports command links and a disabled link without navigation', () => {
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    fixture.componentRef.setInput('routerLink', ['/ticket', 42]);
+    fixture.detectChanges();
+    const link = fixture.nativeElement.querySelector('a') as HTMLAnchorElement;
+    expect(link.getAttribute('href')).toBe('/ticket/42');
+
+    fixture.componentRef.setInput('disabled', true);
+    fixture.detectChanges();
+    expect(link.getAttribute('href')).toBeNull();
+    expect(link.getAttribute('aria-disabled')).toBe('true');
+    link.click();
+    expect(navigate).not.toHaveBeenCalled();
   });
 });

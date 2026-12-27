@@ -4,6 +4,7 @@ import { By } from '@angular/platform-browser';
 import { provideRouter, RouterOutlet } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from './app.routes';
+import { Profile } from './pages/profile/profile';
 import { TicketCreate } from './pages/tickets/ticket-create/ticket-create';
 import { TicketEdit } from './pages/tickets/ticket-edit/ticket-edit';
 
@@ -38,5 +39,12 @@ describe('Ticket routes', () => {
     const harness = await RouterTestingHarness.create('/ticket/42');
     expect(harness.routeDebugElement?.query(By.directive(EditPage))).not.toBeNull();
     expect(harness.routeDebugElement?.query(By.directive(CreatePage))).toBeNull();
+  });
+
+  it('opens the profile and redirects its English alias', async () => {
+    const harness = await RouterTestingHarness.create('/perfil');
+    expect(harness.routeDebugElement?.query(By.directive(Profile))).not.toBeNull();
+    await harness.navigateByUrl('/profile');
+    expect(harness.routeDebugElement?.query(By.directive(Profile))).not.toBeNull();
   });
 });

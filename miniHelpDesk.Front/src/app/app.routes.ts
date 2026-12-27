@@ -6,6 +6,7 @@ import { DefaultLayout } from './layouts/default-layout/default-layout';
 import { TicketCreate } from './pages/tickets/ticket-create/ticket-create';
 import { Dashboard } from './pages/dashboard/dashboard';
 import { Tickets } from './pages/tickets/tickets';
+import { Profile } from './pages/profile/profile';
 
 export const routes: Routes = [
   {
@@ -30,6 +31,15 @@ export const routes: Routes = [
       {
         path: 'ticket/:id',
         component: TicketEdit,
+      },
+      {
+        path: 'perfil',
+        component: Profile,
+      },
+      {
+        path: 'profile',
+        redirectTo: 'perfil',
+        pathMatch: 'full',
       },
     ],
   },

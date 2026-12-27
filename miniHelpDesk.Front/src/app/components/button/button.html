@@ -1,8 +1,24 @@
-<button
-  [type]="type"
-  [disabled]="disabled"
-  [attr.title]="title"
-  [class]="variants[variant] + ' ' + sizes[size] + ' ' + buttonClass"
-  class="inline-flex items-center justify-center gap-2 rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer">
-  <ng-content />
-</button>
+<ng-template #content><ng-content /></ng-template>
+@if (routerLink !== null) {
+  <a
+    #linkControl
+    [routerLink]="disabled ? null : routerLink"
+    [attr.title]="title"
+    [attr.aria-disabled]="disabled ? true : null"
+    [class]="variants[variant] + ' ' + sizes[size] + ' ' + buttonClass"
+    class="inline-flex items-center justify-center gap-2 rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+  >
+    <ng-container [ngTemplateOutlet]="content" />
+  </a>
+} @else {
+  <button
+    #buttonControl
+    [type]="type"
+    [disabled]="disabled"
+    [attr.title]="title"
+    [class]="variants[variant] + ' ' + sizes[size] + ' ' + buttonClass"
+    class="inline-flex items-center justify-center gap-2 rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+  >
+    <ng-container [ngTemplateOutlet]="content" />
+  </button>
+}
