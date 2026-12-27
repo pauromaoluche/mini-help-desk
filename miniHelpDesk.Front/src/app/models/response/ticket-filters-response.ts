@@ -3,4 +3,5 @@ export interface TicketFiltersResponse {
   statuses: EnumFilterOptionResponse[];
   categories: EnumFilterOptionResponse[];
   priorities: EnumFilterOptionResponse[];
+  sortOptions: EnumFilterOptionResponse[];
 }

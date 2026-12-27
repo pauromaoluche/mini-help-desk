@@ -1,6 +1,6 @@
 import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { TicketFilter } from '../../../models/response/ticket-filter';
+import { TicketFilterRequest } from '../../../models/request/ticket-filter-request';
 import { TicketFiltersResponse } from '../../../models/response/ticket-filters-response';
 import { Select } from '../../select/select';
 import { SelectOption } from '../../select/select-option';
@@ -13,9 +13,9 @@ import { SelectOption } from '../../select/select-option';
 export class TicketsFilter {
   @Input() filterOptions: TicketFiltersResponse | null = null;
   @Input() loading = false;
-  @Output() search = new EventEmitter<TicketFilter>();
+  @Output() search = new EventEmitter<TicketFilterRequest>();
 
-  filters: TicketFilter = {
+  filters: TicketFilterRequest = {
     status: null,
     priority: null,
     category: null,

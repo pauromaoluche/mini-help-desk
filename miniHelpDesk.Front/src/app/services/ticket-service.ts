@@ -1,7 +1,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { map } from 'rxjs';
-import { TicketFilter } from '../models/response/ticket-filter';
+import { TicketFilterRequest } from '../models/request/ticket-filter-request';
 import { TicketDetailResponse } from '../models/response/ticket-detail-response';
 
 import { API_BASE_URL } from '../config/api.config';
@@ -21,7 +21,7 @@ export class TicketService {
 
   private readonly apiUrl = `${API_BASE_URL}/tickets`;
 
-  getTickets(filters: TicketFilter = {}) {
+  getTickets(filters: TicketFilterRequest = {}) {
     let params = new HttpParams();
 
     if (filters.status != null) {
@@ -40,6 +40,10 @@ export class TicketService {
       params = params.set('Category', filters.category);
     }
 
+    if (filters.sortBy != null) {
+      params = params.set('SortBy', filters.sortBy);
+    }
+
     if (filters.mySectors != null) {
       params = params.set('MySectors', filters.mySectors);
     }
@@ -51,8 +55,12 @@ export class TicketService {
     return this.http.get<ApiResponse<TicketDetailResponse>>(`${this.apiUrl}/${ticketId}`).pipe(map((response) => response.data));
   }
 
-  getMyTickets(filters: TicketFilter = {}) {
+  getMyTickets(filters: TicketFilterRequest = {}) {
     let params = new HttpParams();
+
+    if (filters.title?.trim()) {
+      params = params.set('Title', filters.title.trim());
+    }
 
     if (filters.status != null) {
       params = params.set('Status', filters.status);
@@ -68,6 +76,10 @@ export class TicketService {
 
     if (filters.createdByMe != null) {
       params = params.set('CreatedByMe', filters.createdByMe);
+    }
+
+    if (filters.sortBy != null) {
+      params = params.set('SortBy', filters.sortBy);
     }
 
     return this.http.get<ApiResponse<TicketSummaryResponse[]>>(`${this.apiUrl}/me/summary`, { params }).pipe(map((response) => response.data));

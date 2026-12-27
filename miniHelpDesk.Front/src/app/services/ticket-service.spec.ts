@@ -52,6 +52,18 @@ describe('TicketService', () => {
     expect(result).toEqual(tickets);
   });
 
+  it('sends the search term with the selected personal filters', () => {
+    service.getMyTickets({ title: ' #123 ', status: 2, createdByMe: true, sort: 0 }).subscribe();
+
+    const request = httpTesting.expectOne((req) => req.url === `${API_BASE_URL}/tickets/me/summary`);
+    expect(request.request.params.get('Title')).toBe('#123');
+    expect(request.request.params.get('Status')).toBe('2');
+    expect(request.request.params.get('CreatedByMe')).toBe('true');
+    expect(request.request.params.get('SortBy')).toBe('0');
+    expect(request.request.params.has('Sort')).toBe(false);
+    request.flush({ success: true, message: 'Sucesso', data: [] });
+  });
+
   it('returns the updated ticket from the progress response', () => {
     const update = { status: 1, category: 1, priority: 2, progress: 50 };
     const ticket = {

@@ -1,11 +1,12 @@
 <app-container>
   <app-page-header title="Meus tickets" subtitle="Acompanhe os chamados atribuídos a você e os que você abriu." [breadcrumb]="[{ label: 'Dashboard', url: '/' }]" />
 
-  <section class="overflow-hidden rounded-lg border border-border bg-surface">
+  <section class="overflow-hidden rounded-lg border border-border bg-surface" [attr.aria-busy]="loading()">
     <div class="flex overflow-x-auto border-b border-border p-2">
       <div class="flex bg-zinc-100 p-2 rounded-lg">
         <button
           (click)="setCreatedByMe(false)"
+          [attr.aria-pressed]="!createdByMe()"
           [ngClass]="createdByMe() == false ? ' border border-primary rounded-lg bg-surface shadow-md' : 'text-muted'"
           class="flex shrink-0 items-center gap-2 px-3 py-2.5 font-semibold rounded-lg"
         >
@@ -16,6 +17,7 @@
         </button>
         <button
           (click)="setCreatedByMe(true)"
+          [attr.aria-pressed]="createdByMe()"
           [ngClass]="createdByMe() == true ? ' border border-primary rounded-lg bg-surface shadow-md' : 'text-muted'"
           class="flex shrink-0 items-center gap-2 px-3 py-2.5 font-semibold rounded-lg"
         >
@@ -71,37 +73,57 @@
       </button>
     </div>
 
-    <div class="grid gap-2 border-b border-border p-3 sm:grid-cols-3">
-      <input
-        id="fSearch"
-        type="search"
-        placeholder="Buscar por título ou #"
-        class="rounded-md border border-border px-3 py-1.5 focus:border-gh-blue focus:outline-none focus:ring-2 focus:ring-gh-blue/30"
-      />
-      <app-select
-        selectId="fPrio"
-        ariaLabel="Prioridade"
-        [(ngModel)]="priority"
-        selectClass="w-full rounded-md border border-border bg-gh-subtle px-2 py-1.5 focus:border-gh-blue focus:outline-none focus:ring-2 focus:ring-gh-blue/30"
-      >
-        <app-option value="">Prioridade: todas</app-option>
-        <app-option value="Alta">Alta</app-option>
-        <app-option value="Média">Média</app-option>
-        <app-option value="Baixa">Baixa</app-option>
-      </app-select>
-      <app-select
-        selectId="fSort"
-        ariaLabel="Ordenação"
-        [(ngModel)]="sort"
-        selectClass="w-full rounded-md border border-border bg-gh-subtle px-2 py-1.5 focus:border-gh-blue focus:outline-none focus:ring-2 focus:ring-gh-blue/30"
-      >
-        <app-option value="updated">Ordenar: mais recentes</app-option>
-        <app-option value="prio">Ordenar: maior prioridade</app-option>
-        <app-option value="progress">Ordenar: menor progresso</app-option>
-      </app-select>
+    <div class="border-b border-border p-3">
+      <form (ngSubmit)="searchTickets()" class="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+        <input
+          id="fSearch"
+          name="title"
+          type="search"
+          placeholder="Buscar por título ou #"
+          aria-label="Buscar por título ou número do ticket"
+          [(ngModel)]="ticketFilters.title"
+          class="min-w-0 w-full rounded-md border border-border px-3 py-1.5 focus:border-gh-blue focus:outline-none focus:ring-2 focus:ring-gh-blue/30"
+        />
+        <app-select
+          selectId="fPrio"
+          name="priority"
+          ariaLabel="Prioridade"
+          [(ngModel)]="ticketFilters.priority"
+          class="min-w-0"
+          selectClass="w-full rounded-md border border-border bg-gh-subtle px-2 py-1.5 focus:border-gh-blue focus:outline-none focus:ring-2 focus:ring-gh-blue/30"
+        >
+          <app-option [value]="null" selected>Prioridade: todas</app-option>
+          @for (priority of filters()?.priorities; track priority.value) {
+            <app-option [value]="priority.value">{{ priority.name }}</app-option>
+          }
+        </app-select>
+        <app-select
+          selectId="fSort"
+          name="sortBy"
+          ariaLabel="Ordenação"
+          [(ngModel)]="ticketFilters.sortBy"
+          class="min-w-0"
+          selectClass="w-full rounded-md border border-border bg-gh-subtle px-2 py-1.5 focus:border-gh-blue focus:outline-none focus:ring-2 focus:ring-gh-blue/30"
+        >
+          @for (sortOption of filters()?.sortOptions; track sortOption.value) {
+            <app-option [value]="sortOption.value">{{ sortOption.name }}</app-option>
+          }
+        </app-select>
+        <app-button type="submit" [disabled]="loading()" class="w-full"> Buscar </app-button>
+      </form>
     </div>
 
-    <ul id="list" class="divide-y divide-border">
+    @if (loading()) {
+      <div role="status" class="flex items-center justify-center gap-2 px-4 py-12 text-sm text-muted">
+        <span aria-hidden="true" class="size-5 animate-spin rounded-full border-2 border-border border-t-primary"></span>
+        Carregando tickets...
+      </div>
+    } @else if (ticketsError()) {
+      <div role="alert" class="px-4 py-12 text-center text-muted">Não foi possível carregar os tickets. Tente novamente.</div>
+    } @else if (!tickets().length) {
+      <div id="empty" class="px-4 py-12 text-center text-muted">Nenhum ticket encontrado com esses filtros.</div>
+    } @else {
+      <ul id="list" class="divide-y divide-border">
       @for (ticket of tickets(); track ticket.id) {
         <li class="grid gap-x-4 gap-y-4 px-4 py-4 sm:grid-cols-2 lg:grid-cols-12 lg:items-center">
           <div class="min-w-0 sm:col-span-2" [class.lg:col-span-4]="createdByMe()" [class.lg:col-span-3]="!createdByMe()">
@@ -172,8 +194,8 @@
           }
         </li>
       }
-    </ul>
-    <div id="empty" class="hidden px-4 py-12 text-center text-muted">Nenhum ticket encontrado com esses filtros.</div>
+      </ul>
+    }
   </section>
 </app-container>
 

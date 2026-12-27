@@ -1,7 +1,9 @@
-import { Component, signal } from '@angular/core';
+import { Component, computed, OnDestroy, signal } from '@angular/core';
+import { finalize, Subscription } from 'rxjs';
+import { Button } from '../../components/button/button';
 import { TicketFiltersResponse } from '../../models/response/ticket-filters-response';
 import { Container } from '../../components/container/container';
-import { TicketFilter } from '../../models/response/ticket-filter';
+import { TicketFilterRequest } from '../../models/request/ticket-filter-request';
 import { TicketSummaryResponse } from '../../models/response/ticket-summary-response';
 import { TicketService } from '../../services/ticket-service';
 import { RouterLink } from '@angular/router';
@@ -15,21 +17,32 @@ import { Select } from '../../components/select/select';
 import { SelectOption } from '../../components/select/select-option';
 
 @Component({
-  imports: [Container, RouterLink, NgClass, TransferTicket, DatePipe, PageHeader, FormsModule, Select, SelectOption],
+  imports: [Container, RouterLink, NgClass, TransferTicket, DatePipe, PageHeader, FormsModule, Select, SelectOption, Button],
   selector: 'app-dashboard',
   templateUrl: './dashboard.html',
 })
-export class Dashboard {
+export class Dashboard implements OnDestroy {
   readonly selectedTicket = signal<TicketSummaryResponse | null>(null);
   readonly tickets = signal<TicketSummaryResponse[]>([]);
   readonly filters = signal<TicketFiltersResponse | null>(null);
   readonly resume = signal<MyTicketsResumeResponse | null>(null);
+  private readonly loadingTickets = signal(false);
+  private readonly loadingResume = signal(false);
+  readonly loading = computed(() => this.loadingTickets() || this.loadingResume());
+  readonly ticketsError = signal(false);
+  private ticketsRequest?: Subscription;
+  private resumeRequest?: Subscription;
+
+  ticketFilters: TicketFilterRequest = {
+    status: null,
+    priority: null,
+    sortBy: 0,
+  };
 
   readonly createdByMe = signal<boolean>(false);
   readonly ticketView = signal<'assigned' | 'created'>('assigned');
   readonly statusSelected = signal<string | number>('all');
   priority = '';
-  sort = 'updated';
 
   readonly statusStyles = TICKET_STATUS_STYLES;
   readonly priorityStyles = TICKET_PRIORITY_STYLES;
@@ -54,14 +67,29 @@ export class Dashboard {
     this.getResume(this.createdByMe());
   }
 
-  searchTickets(filters: TicketFilter = {}): void {
-    const searchFilters = this.createdByMe() ? { createdByMe: true, ...filters } : filters;
-    this.ticketService.getMyTickets(searchFilters).subscribe({
+  searchTickets(): void {
+    console.log('Buscando chamados com filtros:', this.ticketFilters);
+    if (this.ticketFilters.title?.trim()) {
+      this.ticketFilters.title = this.ticketFilters.title.trim();
+    } else {
+      delete this.ticketFilters.title;
+    }
+    this.ticketsRequest?.unsubscribe();
+    this.tickets.set([]);
+    this.ticketsError.set(false);
+    this.loadingTickets.set(true);
+
+    this.ticketsRequest = this.ticketService.getMyTickets({ ...this.ticketFilters }).pipe(
+      finalize(() => this.loadingTickets.set(false)),
+    ).subscribe({
       next: (tickets) => {
         this.tickets.set(tickets);
         console.log('Chamados recebidos:', tickets);
       },
-      error: (error) => console.error('Erro ao buscar chamados:', error),
+      error: (error) => {
+        this.ticketsError.set(true);
+        console.error('Erro ao buscar chamados:', error);
+      },
     });
   }
 
@@ -75,21 +103,43 @@ export class Dashboard {
 
   setCreatedByMe(createdByMe: boolean): void {
     this.createdByMe.set(createdByMe);
-    this.searchTickets({ createdByMe: createdByMe });
+    this.statusSelected.set('all');
+    this.clearFilters();
+    this.searchTickets();
     this.getResume(createdByMe);
   }
 
   setStatus(status: string | number): void {
     this.statusSelected.set(status);
-    if (status === 'all') {
-      this.searchTickets();
-    } else {
-      this.searchTickets({ status: Number(status) });
-    }
+    this.ticketFilters.status = status === 'all' ? null : Number(status);
+    this.searchTickets();
+    /* this.clearFilters(); */
+  }
+
+  ngOnDestroy(): void {
+    this.ticketsRequest?.unsubscribe();
+    this.resumeRequest?.unsubscribe();
+    this.ticketFilters.title = '';
+  }
+
+  clearFilters(): void {
+    this.ticketFilters = {
+      title: '',
+      status: null,
+      priority: null,
+      sortBy: null,
+      createdByMe: this.createdByMe(),
+    };
   }
 
   getResume(createdByMe: boolean) {
-    this.ticketService.getMyTicketResume(createdByMe).subscribe({
+    this.resumeRequest?.unsubscribe();
+    this.resume.set(null);
+    this.loadingResume.set(true);
+
+    this.resumeRequest = this.ticketService.getMyTicketResume(createdByMe).pipe(
+      finalize(() => this.loadingResume.set(false)),
+    ).subscribe({
       next: (resume) => {
         console.log('Resumo de chamados recebidos:', resume);
         this.resume.set(resume);

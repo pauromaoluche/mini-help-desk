@@ -2,7 +2,7 @@ import { DatePipe } from '@angular/common';
 import { Component, signal } from '@angular/core';
 import { PageHeader } from '../../components/page-header/page-header';
 import { finalize } from 'rxjs';
-import { TicketFilter } from '../../models/response/ticket-filter';
+import { TicketFilterRequest } from '../../models/request/ticket-filter-request';
 import { TicketFiltersResponse } from '../../models/response/ticket-filters-response';
 import { EnumFilterOptionResponse } from '../../models/response/enum-filter-option-response';
 import { Resume } from '../../components/resume/resume';
@@ -53,7 +53,7 @@ export class Tickets {
     });
   }
 
-  searchTickets(filters: TicketFilter = { assigned: 'empty', mySectors: true }): void {
+  searchTickets(filters: TicketFilterRequest = { assigned: 'empty', mySectors: true }): void {
     if (this.loadingTickets()) return;
 
     this.loadingTickets.set(true);
